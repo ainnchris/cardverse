@@ -30,9 +30,9 @@ export interface BattleRoundResult {
 
 export const BATTLE_XP_REWARDS = {
   bot: {
-    easy: { win: 60, loss: 20 },
-    medium: { win: 95, loss: 35 },
-    hard: { win: 140, loss: 50 },
+    easy: { win: 15, loss: 5 },
+    medium: { win: 25, loss: 10 },
+    hard: { win: 40, loss: 15 },
   },
   pvp: {
     win: 220,

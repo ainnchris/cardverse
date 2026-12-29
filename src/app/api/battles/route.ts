@@ -128,6 +128,30 @@ export async function POST(request: Request) {
     const admin = createSupabaseAdminClient()!;
 
     if (mode === 'bot') {
+      // Anti-farm cooldown: 60 seconds between bot battles
+      const { data: recentBot } = await admin
+        .from('battles')
+        .select('created_at')
+        .eq('challenger_id', auth.profile.id)
+        .eq('mode', 'bot')
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (recentBot?.created_at) {
+        const elapsedMs = Date.now() - new Date(recentBot.created_at).getTime();
+        const cooldownMs = 60_000;
+        if (elapsedMs < cooldownMs) {
+          const waitSec = Math.ceil((cooldownMs - elapsedMs) / 1000);
+          return NextResponse.json(
+            {
+              error: `Aguarde ${waitSec}s antes de iniciar outra batalha contra Bot.`,
+            },
+            { status: 429 }
+          );
+        }
+      }
+
       const botDeck = buildBotDeck(catalog.cards, difficulty);
       if (botDeck.length === 0) {
         return NextResponse.json(

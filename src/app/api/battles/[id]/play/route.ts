@@ -170,9 +170,11 @@ export async function POST(request: Request, context: RouteContext) {
       const finished =
         cScore >= 2 || oScore >= 2 || newRounds.length >= 3;
       const winnerSide = finished
-        ? cScore >= oScore
+        ? cScore > oScore
           ? 'challenger'
-          : 'opponent'
+          : oScore > cScore
+          ? 'opponent'
+          : null
         : null;
 
       let xpAwarded = 0;

@@ -406,13 +406,11 @@ export default function BattlesPage() {
 
           {mode === 'bot' ? (
             <div className="flex flex-wrap gap-2.5">
-              {(
-                [
-                  { id: 'easy', label: 'Bot Fácil (60 XP)' },
-                  { id: 'medium', label: 'Bot Médio (95 XP)' },
-                  { id: 'hard', label: 'Bot Difícil (140 XP)' },
-                ] as const
-              ).map((d) => (
+                {([
+                  { id: 'easy', label: 'Bot Fácil (15 XP)' },
+                  { id: 'medium', label: 'Bot Médio (25 XP)' },
+                  { id: 'hard', label: 'Bot Difícil (40 XP)' },
+                ] as const).map((d) => (
                 <button
                   key={d.id}
                   type="button"
