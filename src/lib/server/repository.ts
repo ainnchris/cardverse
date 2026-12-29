@@ -255,6 +255,11 @@ export async function repoGetInventory(ownerId: string | null): Promise<{
     source: row.source as CardAcquisitionSource,
     originLabel: String(row.origin_label),
     lockedInTradeId: row.locked_in_trade_id ? String(row.locked_in_trade_id) : null,
+    isPrestige: Boolean(row.is_prestige),
+    upgradeLevel: Number(row.upgrade_level ?? 0),
+    bonusStrength: Number(row.bonus_strength ?? 0),
+    bonusSpeed: Number(row.bonus_speed ?? 0),
+    bonusDefense: Number(row.bonus_defense ?? 0),
     provenance: Array.isArray(row.card_provenance)
       ? row.card_provenance.map(
           (p: Record<string, unknown>): CardProvenanceEntry => ({

@@ -8,7 +8,9 @@ import {
   Database,
   Gamepad2,
   PackageOpen,
+  ShoppingBag,
   SlidersHorizontal,
+  Store,
   Swords,
   Trophy,
 } from 'lucide-react';
@@ -47,97 +49,118 @@ export default async function HomePage() {
     {
       title: 'Álbum de Coleção',
       description:
-        'Veja todas as cartas, descubra raridades faltantes e inspecione suas cópias.',
+        'Explore todas as cartas, faça fusão Prestige (3x) e recicle duplicatas.',
       href: '/colecao',
       icon: BookOpen,
       status: 'ATIVO',
-      active: true,
-      accent: 'border-cyan-400/45 border-b-cyan-800 from-[#11243d] to-[#0a1324] text-cyan-300',
+      accent: 'border-cyan-400/40 border-b-cyan-900 from-[#0e1e33] to-[#08101e] text-cyan-300',
     },
     {
-      title: 'Abrir Pacotes',
+      title: 'Abrir Pacotes & Daily',
       description:
-        'Resgate seu Pacote Inicial, ganhe pacotes a cada 3 níveis e revele cartas raras!',
+        'Resgate giros diários e abra pacotes de Explorador, Veterano e Supremo.',
       href: '/pacotes',
       icon: PackageOpen,
-      status: 'NOVO',
-      active: true,
-      accent: 'border-amber-400/45 border-b-amber-800 from-[#2a1d0d] to-[#140e08] text-amber-300',
+      status: 'ATIVO',
+      accent: 'border-amber-400/40 border-b-amber-900 from-[#231a0c] to-[#110d07] text-amber-300',
     },
     {
-      title: 'Painel do Criador',
+      title: 'Loja Diária',
       description:
-        'Crie novas cartas, envie artes e visualize o acabamento holográfico ao vivo.',
-      href: '/admin',
-      icon: SlidersHorizontal,
-      status: 'ADMIN',
-      active: true,
-      accent: 'border-fuchsia-400/45 border-b-fuchsia-800 from-[#26123b] to-[#12091f] text-fuchsia-300',
+        'Ofertas rotativas a cada 12h com pacotes surpresa e cartas em destaque.',
+      href: '/loja',
+      icon: ShoppingBag,
+      status: 'ATIVO',
+      accent: 'border-sky-400/40 border-b-sky-900 from-[#0d1c33] to-[#08101c] text-sky-300',
+    },
+    {
+      title: 'Mercado Global & Forja',
+      description:
+        'Venda cartas por Pontos de Melhoria ou XP e evolua atributos no laboratório.',
+      href: '/mercado',
+      icon: Store,
+      status: 'ATIVO',
+      accent: 'border-emerald-400/40 border-b-emerald-900 from-[#0b231d] to-[#071310] text-emerald-300',
     },
     {
       title: 'Central de Trocas',
       description:
-        'Troque cartas duplicadas de forma atômica e segura com seus amigos.',
+        'Negocie cartas com segurança atômica diretamente com outros jogadores.',
       href: '/trocas',
       icon: ArrowLeftRight,
       status: 'ATIVO',
-      active: true,
-      accent: 'border-emerald-400/45 border-b-emerald-800 from-[#0d2621] to-[#081512] text-emerald-300',
+      accent: 'border-teal-400/40 border-b-teal-900 from-[#0b2124] to-[#071214] text-teal-300',
     },
     {
       title: 'Arena de Batalha',
       description:
-        'Duele por turnos contra bots ou jogadores usando Força, Velocidade e Defesa.',
+        'Duele por turnos contra bots ou amigos usando Força, Velocidade e Defesa.',
       href: '/batalhas',
       icon: Swords,
       status: 'ATIVO',
-      active: true,
-      accent: 'border-rose-400/45 border-b-rose-800 from-[#2a1019] to-[#14080c] text-rose-300',
+      accent: 'border-rose-400/40 border-b-rose-900 from-[#260f17] to-[#12080c] text-rose-300',
+    },
+    {
+      title: 'Top Global',
+      description:
+        'Veja os líderes em nível e coleção, visite perfis e desafie ou troque.',
+      href: '/ranking',
+      icon: Trophy,
+      status: 'ATIVO',
+      accent: 'border-amber-400/40 border-b-amber-900 from-[#1f190c] to-[#100d07] text-amber-300',
     },
     {
       title: 'Eventos & Limitadas',
       description:
-        'Resgate cartas exclusivas de temporadas, eventos e edições limitadas.',
+        'Resgate cartas exclusivas de temporadas e edições limitadas.',
       href: '/eventos',
       icon: CalendarClock,
       status: 'ATIVO',
-      active: true,
-      accent: 'border-indigo-400/45 border-b-indigo-800 from-[#161838] to-[#0b0c1c] text-indigo-300',
+      accent: 'border-sky-400/40 border-b-sky-900 from-[#0e1a2e] to-[#080f1c] text-sky-300',
+    },
+    {
+      title: 'Painel do Criador',
+      description:
+        'Gerencie cartas, jogadores, inventários, economia e probabilidades.',
+      href: '/admin',
+      icon: SlidersHorizontal,
+      status: 'ADMIN',
+      accent: 'border-slate-400/35 border-b-slate-900 from-[#161c2c] to-[#0b0e18] text-slate-200',
     },
   ];
 
   return (
     <div className="mx-auto max-w-7xl space-y-12 px-4 py-8 sm:px-6 lg:px-8">
-      {/* Chunky Gamer Arena Hero */}
+      {/* Clean Tactical Gamer Hero */}
       <section className="cv-panel relative overflow-hidden p-6 sm:p-10">
         <div
-          className="pointer-events-none absolute inset-0 opacity-20"
+          className="pointer-events-none absolute inset-0 opacity-15"
           style={{
             backgroundImage:
-              'linear-gradient(to right, rgba(56,189,248,0.16) 1px, transparent 1px), linear-gradient(to bottom, rgba(217,70,239,0.14) 1px, transparent 1px)',
-            backgroundSize: '36px 36px',
+              'linear-gradient(to right, rgba(34,211,238,0.16) 1px, transparent 1px), linear-gradient(to bottom, rgba(34,211,238,0.12) 1px, transparent 1px)',
+            backgroundSize: '40px 40px',
           }}
         />
 
         <div className="relative grid items-center gap-10 lg:grid-cols-[1.1fr_1fr]">
           <div className="space-y-6">
-            <div className="font-display inline-flex items-center gap-2 rounded-xl border-2 border-cyan-400/45 border-b-4 border-b-cyan-800 bg-cyan-950/60 px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider text-cyan-200">
+            <div className="font-display inline-flex items-center gap-2 rounded-xl border-2 border-cyan-400/40 border-b-4 border-b-cyan-900 bg-cyan-950/60 px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider text-cyan-200">
               <Gamepad2 className="h-4 w-4 text-cyan-300" />
               Season 01 • Arena Digital TCG
             </div>
 
             <h1 className="font-display text-4xl font-bold tracking-tight text-white drop-shadow sm:text-5xl lg:text-6xl">
               Colecione, Evolua &amp;{' '}
-              <span className="bg-gradient-to-r from-cyan-300 via-fuchsia-400 to-amber-300 bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-cyan-300 via-sky-300 to-amber-300 bg-clip-text text-transparent">
                 Domine o Jogo!
               </span>
             </h1>
 
             <p className="max-w-xl text-base font-semibold leading-relaxed text-slate-300">
-              Monte seu álbum com até 300 cartas holográficas, abra pacotes com chances de{' '}
+              Monte seu álbum com até 300 cartas holográficas, abra pacotes diários em busca de{' '}
               <span className="font-extrabold text-amber-300">Lendárias</span> e{' '}
               <span className="font-extrabold text-cyan-300">Míticas</span>,
-              evolua até o nível 1500 e batalhe com seus amigos!
+              faça fusões Prestige e batalhe com seus amigos!
             </p>
 
             <div className="flex flex-wrap gap-3.5">
@@ -150,15 +173,15 @@ export default async function HomePage() {
                 <BookOpen className="h-4 w-4" />
                 Meu Álbum
               </Link>
-              <Link href="/admin" className="cv-btn-dark px-5 py-3.5 text-sm">
-                <SlidersHorizontal className="h-4 w-4 text-cyan-300" />
-                Criar Cartas
+              <Link href="/loja" className="cv-btn-dark px-5 py-3.5 text-sm">
+                <ShoppingBag className="h-4 w-4 text-cyan-300" />
+                Loja Diária
               </Link>
             </div>
 
-            {/* Chunky HUD Counters */}
+            {/* HUD Counters */}
             <div className="grid grid-cols-3 gap-3 pt-2 sm:max-w-lg">
-              <div className="rounded-2xl border-2 border-white/15 border-b-4 border-b-slate-950 bg-[#0b1022] p-3.5">
+              <div className="rounded-2xl border-2 border-white/10 border-b-4 border-b-slate-950 bg-[#0b1022] p-3.5">
                 <div className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
                   <Database className="h-3.5 w-3.5 text-cyan-400" />
                   Catálogo
@@ -171,7 +194,7 @@ export default async function HomePage() {
                 </div>
               </div>
 
-              <div className="rounded-2xl border-2 border-white/15 border-b-4 border-b-slate-950 bg-[#0b1022] p-3.5">
+              <div className="rounded-2xl border-2 border-white/10 border-b-4 border-b-slate-950 bg-[#0b1022] p-3.5">
                 <div className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
                   <Trophy className="h-3.5 w-3.5 text-amber-400" />
                   Álbum
@@ -181,12 +204,12 @@ export default async function HomePage() {
                 </div>
               </div>
 
-              <div className="rounded-2xl border-2 border-white/15 border-b-4 border-b-slate-950 bg-[#0b1022] p-3.5">
+              <div className="rounded-2xl border-2 border-white/10 border-b-4 border-b-slate-950 bg-[#0b1022] p-3.5">
                 <div className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
-                  <Copy className="h-3.5 w-3.5 text-fuchsia-400" />
+                  <Copy className="h-3.5 w-3.5 text-sky-400" />
                   Cópias
                 </div>
-                <div className="font-display mt-1 text-2xl font-bold text-fuchsia-300">
+                <div className="font-display mt-1 text-2xl font-bold text-sky-300">
                   {inventory.instances.length}
                 </div>
               </div>
@@ -195,7 +218,7 @@ export default async function HomePage() {
 
           {/* Floating Fanned TCG Deck Showcase */}
           <div className="relative flex min-h-[300px] items-center justify-center py-4">
-            <div className="pointer-events-none absolute h-60 w-60 rounded-full bg-gradient-to-tr from-cyan-500/30 via-fuchsia-500/25 to-amber-400/25 blur-3xl" />
+            <div className="pointer-events-none absolute h-60 w-60 rounded-full bg-gradient-to-tr from-cyan-500/20 via-sky-500/15 to-amber-400/20 blur-3xl" />
             <div className="cv-float relative flex items-center justify-center">
               {showcaseCards.map((card, index) => {
                 const fanTransforms = [
@@ -219,68 +242,48 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Arcade Game Modes Grid */}
+      {/* Game Modes Grid */}
       <section className="space-y-5">
         <div>
           <h2 className="font-display text-2xl font-bold tracking-tight text-white">
             Modos &amp; Sistemas do Jogo
           </h2>
           <p className="text-sm font-semibold text-slate-400">
-            Escolha sua próxima missão no Cardverse.
+            Acesse qualquer módulo do Card Verse.
           </p>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {gameModes.map((mode) => {
             const Icon = mode.icon;
-            const content = (
-              <div
-                className={`group relative flex h-full flex-col justify-between rounded-2xl border-2 border-b-[6px] bg-gradient-to-b p-5 transition ${
-                  mode.accent
-                } ${
-                  mode.active
-                    ? 'hover:-translate-y-1 hover:brightness-110'
-                    : 'opacity-75'
-                }`}
-              >
-                <div>
-                  <div className="flex items-center justify-between">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-2xl border-2 border-white/15 bg-black/45 shadow-inner">
-                      <Icon className="h-5 w-5" />
+            return (
+              <Link key={mode.title} href={mode.href}>
+                <div
+                  className={`group relative flex h-full flex-col justify-between rounded-2xl border-2 border-b-[6px] bg-gradient-to-b p-5 transition hover:-translate-y-1 hover:brightness-110 ${mode.accent}`}
+                >
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <div className="flex h-11 w-11 items-center justify-center rounded-2xl border-2 border-white/15 bg-black/45 shadow-inner">
+                        <Icon className="h-5 w-5" />
+                      </div>
+                      <span className="font-display rounded-xl bg-emerald-400 px-3 py-1 text-xs font-bold tracking-wide text-slate-950">
+                        {mode.status}
+                      </span>
                     </div>
-                    <span
-                      className={`font-display rounded-xl px-3 py-1 text-xs font-bold tracking-wide ${
-                        mode.active
-                          ? 'bg-emerald-400 text-slate-950'
-                          : 'bg-white/10 text-slate-400'
-                      }`}
-                    >
-                      {mode.status}
-                    </span>
+                    <h3 className="font-display mt-4 text-lg font-bold text-white">
+                      {mode.title}
+                    </h3>
+                    <p className="mt-1.5 text-xs font-semibold leading-relaxed text-slate-300">
+                      {mode.description}
+                    </p>
                   </div>
-                  <h3 className="font-display mt-4 text-lg font-bold text-white">
-                    {mode.title}
-                  </h3>
-                  <p className="mt-1.5 text-xs font-semibold leading-relaxed text-slate-300">
-                    {mode.description}
-                  </p>
-                </div>
 
-                {mode.active && (
                   <div className="font-display mt-4 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-white">
-                    Jogar / Acessar
+                    Acessar
                     <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
                   </div>
-                )}
-              </div>
-            );
-
-            return mode.href ? (
-              <Link key={mode.title} href={mode.href}>
-                {content}
+                </div>
               </Link>
-            ) : (
-              <div key={mode.title}>{content}</div>
             );
           })}
         </div>

@@ -115,8 +115,8 @@ export default function DailyShopPage() {
       <section className="cv-panel p-6 sm:p-8">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <div className="font-display inline-flex items-center gap-2 rounded-xl border-2 border-fuchsia-400/45 bg-fuchsia-950/50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-fuchsia-200">
-              <ShoppingBag className="h-4 w-4 text-fuchsia-300" />
+            <div className="font-display inline-flex items-center gap-2 rounded-xl border-2 border-cyan-400/45 bg-cyan-950/50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-cyan-200">
+              <ShoppingBag className="h-4 w-4 text-cyan-300" />
               Loja Rotativa • Temporada 01
             </div>
             <h1 className="font-display mt-3 text-3xl font-bold text-white sm:text-4xl">
@@ -216,9 +216,7 @@ export default function DailyShopPage() {
                 </div>
 
                 {slot.card ? (
-                  <div className="flex justify-center">
-                    <HoloCard card={slot.card} owned size="sm" />
-                  </div>
+                  <HoloCard card={slot.card} owned fullWidth />
                 ) : (
                   <div className="flex aspect-[5/7] flex-col items-center justify-center rounded-2xl border-2 border-white/15 bg-gradient-to-b from-[#1b1438] via-[#10142a] to-[#080b16] p-4 text-center shadow-inner">
                     <div

@@ -9,6 +9,8 @@ interface HoloCardProps {
   card: CardDefinition;
   owned?: boolean;
   quantity?: number;
+  isPrestige?: boolean;
+  fullWidth?: boolean;
   onClick?: () => void;
   size?: 'sm' | 'md' | 'lg';
   interactive?: boolean;
@@ -18,6 +20,8 @@ export function HoloCard({
   card,
   owned = true,
   quantity = 0,
+  isPrestige = false,
+  fullWidth = false,
   onClick,
   size = 'md',
   interactive = true,
@@ -55,11 +59,13 @@ export function HoloCard({
     el.style.setProperty('--holo-o', '0');
   };
 
-  const sizeClasses = {
-    sm: 'w-44',
-    md: 'w-full max-w-[260px]',
-    lg: 'w-full max-w-[320px]',
-  }[size];
+  const sizeClasses = fullWidth
+    ? 'w-full'
+    : {
+        sm: 'w-44',
+        md: 'w-full max-w-[260px]',
+        lg: 'w-full max-w-[320px]',
+      }[size];
 
   const isHighRarity = card.rarity === 'legendary' || card.rarity === 'mythic';
 
@@ -86,15 +92,17 @@ export function HoloCard({
         onTouchEnd={resetPointerVars}
         className={`cv-card-3d group relative aspect-[5/7] overflow-hidden rounded-2xl border-2 border-b-[6px] bg-[#0b0e18] p-2 shadow-2xl transition-colors ${
           owned
-            ? `${theme.borderClass} ${theme.glowClass}`
+            ? isPrestige
+              ? 'border-amber-300 shadow-amber-400/50'
+              : `${theme.borderClass} ${theme.glowClass}`
             : 'border-slate-800/80 opacity-75 grayscale-[80%]'
         } ${onClick ? 'cursor-pointer' : ''} ${
-          owned && isHighRarity ? 'cv-legendary-sweep' : ''
+          owned && (isHighRarity || isPrestige) ? 'cv-legendary-sweep' : ''
         }`}
       >
-        {/* Outer subtle RGB rim for Mythic */}
-        {owned && card.rarity === 'mythic' && (
-          <div className="pointer-events-none absolute -inset-[1px] rounded-2xl bg-gradient-to-br from-cyan-400/40 via-fuchsia-500/35 to-amber-300/40 blur-[2px]" />
+        {/* Outer subtle glow rim for Mythic / Prestige */}
+        {owned && (card.rarity === 'mythic' || isPrestige) && (
+          <div className="pointer-events-none absolute -inset-[1px] rounded-2xl bg-gradient-to-br from-cyan-400/40 via-amber-300/35 to-sky-400/40 blur-[2px]" />
         )}
 
         {/* Full-Art Inner Frame */}
@@ -128,11 +136,15 @@ export function HoloCard({
             </div>
           )}
 
-          {/* Overlaid Top Header */}
+          {/* Overlaid Top Header (no #number) */}
           <div className="relative z-10 flex items-center justify-between gap-1.5 px-2.5 pt-2.5">
-            <span className="rounded-lg bg-black/60 px-2 py-0.5 font-mono text-[11px] font-bold text-slate-200 backdrop-blur-sm">
-              {card.code}
-            </span>
+            <div>
+              {owned && isPrestige && (
+                <span className="rounded-lg border border-amber-300/70 bg-amber-400 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-950 shadow">
+                  Prestige
+                </span>
+              )}
+            </div>
             <div className="flex items-center gap-1.5">
               {owned && quantity > 1 && (
                 <span className="rounded-lg border border-white/30 bg-black/75 px-2 py-0.5 font-mono text-[11px] font-extrabold text-white backdrop-blur-sm">

@@ -81,14 +81,14 @@ export function Navbar() {
           onClick={onNavigate}
           className="group flex items-center gap-3 rounded-2xl border-2 border-white/10 bg-[#0d1226] p-3 transition hover:border-cyan-400/40"
         >
-          <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-cyan-300/60 border-b-4 border-b-cyan-800 bg-gradient-to-b from-cyan-400 to-fuchsia-600 shadow-lg shadow-cyan-500/25">
+          <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-cyan-300/60 border-b-4 border-b-cyan-800 bg-gradient-to-b from-cyan-400 to-sky-600 shadow-lg shadow-cyan-500/25">
             <Hexagon className="h-5 w-5 text-white drop-shadow" />
           </div>
           <div className="flex flex-col">
             <span className="font-display text-lg font-bold tracking-wide text-white">
-              CARD<span className="text-cyan-300">VERSE</span>
+              Card <span className="text-cyan-300">Verse</span>
             </span>
-            <span className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-fuchsia-300">
+            <span className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-amber-300">
               TCG Arena
             </span>
           </div>
@@ -110,7 +110,7 @@ export function Navbar() {
                 onClick={onNavigate}
                 className={`font-display flex items-center gap-3 rounded-2xl border-2 px-4 py-3 text-sm font-semibold transition-all ${
                   active
-                    ? 'border-cyan-400/60 border-b-4 border-b-cyan-800 bg-gradient-to-r from-cyan-500/25 to-fuchsia-500/15 text-white shadow-lg shadow-cyan-500/10'
+                    ? 'border-cyan-400/60 border-b-4 border-b-cyan-800 bg-gradient-to-r from-cyan-500/20 to-sky-500/10 text-white shadow-lg shadow-cyan-500/10'
                     : 'border-transparent text-slate-300 hover:border-white/15 hover:bg-white/5 hover:text-white'
                 }`}
               >
@@ -184,11 +184,11 @@ export function Navbar() {
       {/* Mobile Top Bar + Drawer */}
       <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b-2 border-white/10 bg-[#080c1c]/95 px-4 backdrop-blur-xl lg:hidden">
         <Link href="/" className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl border-2 border-cyan-300/60 bg-gradient-to-b from-cyan-400 to-fuchsia-600">
+          <div className="flex h-8 w-8 items-center justify-center rounded-xl border-2 border-cyan-300/60 bg-gradient-to-b from-cyan-400 to-sky-600">
             <Hexagon className="h-4 w-4 text-white" />
           </div>
           <span className="font-display text-base font-bold text-white">
-            CARD<span className="text-cyan-300">VERSE</span>
+            Card <span className="text-cyan-300">Verse</span>
           </span>
         </Link>
 

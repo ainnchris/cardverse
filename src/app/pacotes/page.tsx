@@ -105,10 +105,10 @@ export default function PacksPage() {
       playSuspenseWhoosh();
     }
 
-    // Decelerating roulette ticks for suspense
+    // Decelerating roulette ticks for ~3.2s Valorant-style suspense
     const tickDelays = [
-      90, 180, 270, 360, 460, 570, 690, 820, 960, 1120, 1300, 1510, 1750, 2020,
-      2320,
+      90, 180, 270, 370, 480, 600, 730, 880, 1040, 1220, 1420, 1640, 1890, 2170,
+      2480, 2820,
     ];
     tickDelays.forEach((delay, step) => {
       const t = setTimeout(() => {
@@ -125,7 +125,7 @@ export default function PacksPage() {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ type, paymentMethod }),
         }),
-        new Promise((resolve) => setTimeout(resolve, 2600)),
+        new Promise((resolve) => setTimeout(resolve, 3200)),
       ]);
 
       const data = await res.json();
@@ -513,16 +513,25 @@ export default function PacksPage() {
         </div>
       </section>
 
-      {/* FULLSCREEN SPOTLIGHT PACK OPENING OVERLAY */}
+      {/* FULLSCREEN VALORANT RANK-UP STYLE PACK OPENING OVERLAY */}
       {phase !== 'idle' && (
-        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#04060e]/92 p-4 backdrop-blur-xl">
+        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden bg-[#040711]/95 p-4 backdrop-blur-xl">
+          {/* Diagonal tactical light beams */}
+          <div
+            className="pointer-events-none absolute inset-0 opacity-20"
+            style={{
+              backgroundImage:
+                'repeating-linear-gradient(-35deg, transparent, transparent 48px, rgba(34,211,238,0.12) 48px, rgba(34,211,238,0.12) 50px)',
+            }}
+          />
+
           {phase === 'spinning' ? (
-            <div className="flex flex-col items-center text-center">
-              {/* Glowing Spinning Pack */}
+            <div className="relative flex flex-col items-center text-center">
               <div className="relative flex items-center justify-center">
-                <div className="pointer-events-none absolute h-72 w-72 animate-pulse rounded-full bg-gradient-to-tr from-cyan-500/35 via-fuchsia-500/35 to-amber-400/30 blur-3xl" />
+                <div className="pointer-events-none absolute h-80 w-80 animate-ping rounded-full border-2 border-cyan-400/35" />
+                <div className="pointer-events-none absolute h-72 w-72 rounded-full bg-gradient-to-tr from-cyan-500/30 via-sky-500/20 to-amber-400/30 blur-3xl" />
                 <div
-                  className="cv-pack-shake relative flex h-64 w-44 flex-col items-center justify-center rounded-3xl border-4 border-cyan-300 bg-gradient-to-b from-cyan-500 via-fuchsia-600 to-amber-500 p-4 shadow-2xl shadow-cyan-500/50"
+                  className="cv-pack-shake relative flex h-64 w-44 flex-col items-center justify-center rounded-3xl border-4 border-cyan-300 bg-gradient-to-b from-cyan-500 via-sky-600 to-amber-500 p-4 shadow-2xl shadow-cyan-500/50"
                   style={{
                     transform: `perspective(900px) rotateY(${rouletteIdx * 45}deg)`,
                     transition: 'transform 160ms ease-out',
@@ -530,64 +539,43 @@ export default function PacksPage() {
                 >
                   <PackageOpen className="h-16 w-16 text-white drop-shadow-lg" />
                   <span className="font-display mt-3 text-base font-bold uppercase tracking-widest text-white">
-                    CARDVERSE
+                    CARD VERSE
                   </span>
                 </div>
               </div>
 
-              {/* Spinning Rarity & Chance Roulette */}
-              <div className="mt-8 space-y-2">
-                <div className="text-xs font-extrabold uppercase tracking-[0.25em] text-slate-400">
-                  Sorteando Raridade...
+              <div className="mt-10 space-y-2.5">
+                <div className="text-xs font-extrabold uppercase tracking-[0.3em] text-cyan-300">
+                  Calibrando Raridade...
                 </div>
                 <div
-                  className={`font-display inline-flex items-center gap-3 rounded-2xl border-2 px-6 py-3 text-xl font-bold shadow-xl transition-all duration-100 ${activeRouletteTheme.badgeClass}`}
+                  className={`font-display inline-flex items-center gap-3 rounded-2xl border-2 px-7 py-3 text-2xl font-bold shadow-2xl transition-all duration-100 ${activeRouletteTheme.badgeClass}`}
                 >
                   <span>{activeRouletteItem.label}</span>
-                  <span className="rounded-lg bg-black/40 px-2.5 py-0.5 font-mono text-sm">
+                  <span className="rounded-lg bg-black/50 px-2.5 py-0.5 font-mono text-sm">
                     {activeRouletteItem.dropChance}%
                   </span>
                 </div>
               </div>
             </div>
           ) : (
-            /* Revealed Spotlight */
-            <div className="cv-panel max-h-[92vh] w-full max-w-4xl space-y-6 overflow-y-auto p-6 sm:p-8">
-              <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
-                <div>
-                  <h2 className="font-display flex items-center gap-2 text-2xl font-bold text-white sm:text-3xl">
-                    {hasHighRarityPull ? (
-                      <Crown className="h-7 w-7 text-amber-400" />
-                    ) : (
-                      <Flame className="h-7 w-7 text-cyan-400" />
-                    )}
-                    {hasHighRarityPull
-                      ? 'PULL LENDÁRIO! Alta Raridade!'
-                      : 'Carta Revelada!'}
-                  </h2>
-                  <p className="text-xs font-semibold text-slate-400">
-                    Registrada no seu inventário com procedência oficial.
-                  </p>
-                </div>
+            <div className="relative flex max-h-[94vh] w-full max-w-4xl flex-col items-center overflow-y-auto py-4 text-center">
+              {/* Expanding Rank-Up Shockwave Ring */}
+              <div className="cv-rankup-ring pointer-events-none absolute top-1/2 h-64 w-64 -translate-y-1/2 rounded-full border-4 border-amber-300/70" />
 
-                <div className="flex gap-3">
-                  <button
-                    type="button"
-                    onClick={() => setPhase('idle')}
-                    className="cv-btn-dark px-4 py-2.5 text-xs"
-                  >
-                    <RotateCcw className="h-4 w-4" />
-                    Fechar
-                  </button>
-                  <Link href="/colecao" className="cv-btn-primary px-5 py-2.5 text-xs">
-                    <BookOpen className="h-4 w-4" />
-                    Ver na Coleção
-                  </Link>
+              <div className="mb-5 space-y-1">
+                <div className="font-display inline-flex items-center gap-2 rounded-full border border-cyan-400/50 bg-cyan-950/60 px-4 py-1 text-xs font-extrabold uppercase tracking-[0.25em] text-cyan-200">
+                  {hasHighRarityPull ? (
+                    <Crown className="h-4 w-4 text-amber-400" />
+                  ) : (
+                    <Flame className="h-4 w-4 text-cyan-300" />
+                  )}
+                  {hasHighRarityPull ? 'RANK MÁXIMO • PULL RARO' : 'CARTA DESBLOQUEADA'}
                 </div>
               </div>
 
               <div
-                className={`grid justify-items-center gap-6 ${
+                className={`grid w-full justify-items-center gap-6 ${
                   openedResults.length === 1
                     ? 'grid-cols-1'
                     : openedResults.length === 2
@@ -598,16 +586,31 @@ export default function PacksPage() {
                 {openedResults.map((item) => (
                   <div
                     key={item.instanceId}
-                    className="cv-card-reveal flex flex-col items-center"
+                    className="cv-rankup-slam flex flex-col items-center"
                   >
                     {item.isNew && (
-                      <span className="font-display mb-2 inline-flex items-center gap-1 rounded-full border-2 border-amber-300 bg-amber-400 px-3.5 py-0.5 text-xs font-extrabold uppercase tracking-wider text-slate-950 shadow-lg shadow-amber-400/40">
+                      <span className="font-display mb-3 inline-flex items-center gap-1 rounded-full border-2 border-amber-300 bg-amber-400 px-4 py-1 text-xs font-extrabold uppercase tracking-wider text-slate-950 shadow-lg shadow-amber-400/40">
                         Carta Inédita!
                       </span>
                     )}
                     <HoloCard card={item.card} owned size="lg" />
                   </div>
                 ))}
+              </div>
+
+              <div className="mt-7 flex flex-wrap justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setPhase('idle')}
+                  className="cv-btn-dark px-5 py-3 text-xs"
+                >
+                  <RotateCcw className="h-4 w-4" />
+                  Voltar aos Pacotes
+                </button>
+                <Link href="/colecao" className="cv-btn-primary px-6 py-3 text-xs">
+                  <BookOpen className="h-4 w-4" />
+                  Ver na Coleção
+                </Link>
               </div>
             </div>
           )}

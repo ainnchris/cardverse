@@ -23,9 +23,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Cardverse — Jogo de Cartas Colecionáveis',
+  title: 'Card Verse',
   description:
-    'Colecione cartas holográficas, abra pacotes, complete seu álbum, troque com amigos e batalhe no Cardverse.',
+    'Colecione cartas holográficas, abra pacotes, complete seu álbum, troque com amigos e batalhe no Card Verse.',
 };
 
 export default function RootLayout({

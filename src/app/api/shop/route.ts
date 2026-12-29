@@ -139,7 +139,7 @@ function buildDailySlots(
       slotIndex: 2,
       itemType: 'card',
       title: cardSlot1.name,
-      subtitle: `Carta em Destaque • ${cardSlot1.code}`,
+      subtitle: 'Carta em Destaque',
       rarity: cardSlot1.rarity,
       price: CARD_SHOP_PRICES[cardSlot1.rarity],
       card: cardSlot1,
@@ -152,7 +152,7 @@ function buildDailySlots(
       slotIndex: 3,
       itemType: 'card',
       title: cardSlot2.name,
-      subtitle: `Oferta Rotativa • ${cardSlot2.code}`,
+      subtitle: 'Oferta Rotativa',
       rarity: cardSlot2.rarity,
       price: CARD_SHOP_PRICES[cardSlot2.rarity],
       card: cardSlot2,
@@ -161,6 +161,46 @@ function buildDailySlots(
   }
 
   return slots;
+}
+
+async function getOrCreateFixedShopSlots(
+  cards: CardDefinition[],
+  shopKey: string,
+  expiresAt: string,
+  purchasedSet: Set<number>
+): Promise<DailyShopSlot[]> {
+  if (!isServiceRoleConfigured()) {
+    return buildDailySlots(cards, shopKey, purchasedSet);
+  }
+
+  const admin = createSupabaseAdminClient()!;
+  const { data: existing } = await admin
+    .from('daily_shop_rotations')
+    .select('slots')
+    .eq('shop_key', shopKey)
+    .maybeSingle();
+
+  if (existing?.slots && Array.isArray(existing.slots)) {
+    return (existing.slots as DailyShopSlot[]).map((s) => ({
+      ...s,
+      purchased: purchasedSet.has(s.slotIndex),
+    }));
+  }
+
+  const generated = buildDailySlots(cards, shopKey, new Set());
+  await admin.from('daily_shop_rotations').upsert(
+    {
+      shop_key: shopKey,
+      slots: generated,
+      expires_at: expiresAt,
+    },
+    { onConflict: 'shop_key' }
+  );
+
+  return generated.map((s) => ({
+    ...s,
+    purchased: purchasedSet.has(s.slotIndex),
+  }));
 }
 
 export async function GET() {
@@ -202,7 +242,12 @@ export async function GET() {
       shopKey,
       expiresAt,
       crystals: Number(profile?.crystals ?? 0),
-      slots: buildDailySlots(catalog.cards, shopKey, purchasedSet),
+      slots: await getOrCreateFixedShopSlots(
+        catalog.cards,
+        shopKey,
+        expiresAt,
+        purchasedSet
+      ),
     });
   } catch (err) {
     console.error('[GET /api/shop]', err);
@@ -230,8 +275,13 @@ export async function POST(request: Request) {
     }
 
     const catalog = await repoListCards(false);
-    const { shopKey } = getRotationWindow();
-    const slots = buildDailySlots(catalog.cards, shopKey, new Set());
+    const { shopKey, expiresAt } = getRotationWindow();
+    const slots = await getOrCreateFixedShopSlots(
+      catalog.cards,
+      shopKey,
+      expiresAt,
+      new Set()
+    );
     const slot = slots.find((s) => s.slotIndex === slotIndex);
 
     if (!slot) {

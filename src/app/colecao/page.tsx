@@ -5,9 +5,12 @@ import {
   ArrowUpDown,
   BookOpen,
   Copy,
+  Crown,
   Loader2,
+  Recycle,
   Search,
   SearchX,
+  Sparkles,
 } from 'lucide-react';
 import { HoloCard } from '@/components/cards/HoloCard';
 import { CardDetailModal } from '@/components/cards/CardDetailModal';
@@ -37,6 +40,8 @@ export default function CollectionPage() {
   const [ownershipFilter, setOwnershipFilter] = useState<OwnershipFilter>('all');
   const [sortBy, setSortBy] = useState<SortOption>('code');
   const [selectedCard, setSelectedCard] = useState<CardDefinition | null>(null);
+  const [dupBusy, setDupBusy] = useState(false);
+  const [dupNotice, setDupNotice] = useState<string | null>(null);
 
   const loadData = useCallback(async () => {
     try {
@@ -97,6 +102,66 @@ export default function CollectionPage() {
       byRarity,
     };
   }, [cards, instances.length, instancesByCardId]);
+
+  const handleMassDecompose = async (rarity: CardRarity | 'all') => {
+    setDupBusy(true);
+    setDupNotice(null);
+    try {
+      const res = await fetch('/api/inventory/duplicates', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'mass_decompose', rarity }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setDupNotice(data.error ?? 'Erro ao reciclar duplicatas.');
+        return;
+      }
+      setDupNotice(
+        `${data.recycledCount} cópia(s) reciclada(s)! Você ganhou +${data.pointsEarned} Pontos de Melhoria.`
+      );
+      await loadData();
+    } finally {
+      setDupBusy(false);
+    }
+  };
+
+  const handleFusePrestige = async (cardId: string) => {
+    setDupBusy(true);
+    setDupNotice(null);
+    try {
+      const res = await fetch('/api/inventory/duplicates', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'fuse_prestige', cardId }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setDupNotice(data.error ?? 'Erro ao realizar fusão Prestige.');
+        return;
+      }
+      setDupNotice('Fusão Prestige concluída! Nova versão brilhante (+15 atributos) adicionada!');
+      await loadData();
+    } finally {
+      setDupBusy(false);
+    }
+  };
+
+  const fusableCards = useMemo(() => {
+    return cards.filter((c) => {
+      const list = instancesByCardId.get(c.id) ?? [];
+      return list.filter((i) => !i.isPrestige && !i.lockedInTradeId).length >= 3;
+    });
+  }, [cards, instancesByCardId]);
+
+  const excessDuplicatesCount = useMemo(() => {
+    let total = 0;
+    for (const list of instancesByCardId.values()) {
+      const freeNonPrestige = list.filter((i) => !i.isPrestige && !i.lockedInTradeId);
+      if (freeNonPrestige.length > 1) total += freeNonPrestige.length - 1;
+    }
+    return total;
+  }, [instancesByCardId]);
 
   const visibleCards = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -214,6 +279,60 @@ export default function CollectionPage() {
         </div>
       </section>
 
+      {/* Duplicate Lab: Prestige Fusion & Mass Decompose */}
+      {(fusableCards.length > 0 || excessDuplicatesCount > 0 || dupNotice) && (
+        <section className="cv-panel space-y-4 p-5">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="font-display flex items-center gap-2 text-lg font-bold text-white">
+                <Sparkles className="h-5 w-5 text-amber-400" />
+                Laboratório de Duplicatas
+              </h2>
+              <p className="text-xs font-semibold text-slate-400">
+                Funda 3 cópias em uma carta <strong>Prestige (+15 atributos)</strong> ou recicle duplicatas excedentes em Pontos de Melhoria.
+              </p>
+            </div>
+
+            {excessDuplicatesCount > 0 && (
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  disabled={dupBusy}
+                  onClick={() => void handleMassDecompose('all')}
+                  className="cv-btn-primary px-4 py-2 text-xs"
+                >
+                  <Recycle className="h-4 w-4" />
+                  Reciclar Todas Duplicatas ({excessDuplicatesCount})
+                </button>
+              </div>
+            )}
+          </div>
+
+          {dupNotice && (
+            <div className="rounded-xl border border-cyan-400/40 bg-cyan-950/40 px-4 py-2.5 text-xs font-bold text-cyan-200">
+              {dupNotice}
+            </div>
+          )}
+
+          {fusableCards.length > 0 && (
+            <div className="flex flex-wrap gap-2.5">
+              {fusableCards.map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  disabled={dupBusy}
+                  onClick={() => void handleFusePrestige(c.id)}
+                  className="font-display inline-flex items-center gap-2 rounded-xl border-2 border-amber-400/50 bg-amber-950/40 px-3.5 py-2 text-xs font-bold text-amber-200 transition hover:bg-amber-900/50"
+                >
+                  <Crown className="h-4 w-4 text-amber-400" />
+                  Fundir 3x {c.name} → Prestige
+                </button>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+
       {/* Filters & Search Toolbar */}
       <section className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-white/[0.025] p-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="relative flex-1 lg:max-w-sm">
@@ -319,12 +438,14 @@ export default function CollectionPage() {
         <div className="grid grid-cols-2 justify-items-center gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
           {visibleCards.map((card) => {
             const cardInstances = instancesByCardId.get(card.id) ?? [];
+            const hasPrestige = cardInstances.some((i) => i.isPrestige);
             return (
               <HoloCard
                 key={card.id}
                 card={card}
                 owned={cardInstances.length > 0}
                 quantity={cardInstances.length}
+                isPrestige={hasPrestige}
                 onClick={() => setSelectedCard(card)}
               />
             );

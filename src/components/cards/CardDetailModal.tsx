@@ -4,7 +4,6 @@ import React, { useRef, useState } from 'react';
 import {
   Calendar,
   Copy,
-  Hexagon,
   History,
   RotateCcw,
   Shield,
@@ -146,27 +145,22 @@ export function CardDetailModal({
                     card={card}
                     owned={owned}
                     quantity={instances.length}
+                    isPrestige={instances.some((i) => i.isPrestige)}
                     size="lg"
                     interactive={false}
                   />
                 </div>
 
-                {/* Back Face (Cardverse Emblem) */}
+                {/* Back Face (Black background + White "Card Verse" text) */}
                 <div
-                  className="absolute inset-0 flex flex-col items-center justify-center rounded-2xl border-2 border-cyan-400/50 border-b-[6px] border-b-cyan-900 bg-gradient-to-br from-[#101836] via-[#090d1c] to-[#1f0f36] p-6 shadow-2xl"
+                  className="absolute inset-0 flex flex-col items-center justify-center rounded-2xl border-2 border-white/20 border-b-[6px] border-b-neutral-900 bg-[#050507] p-6 shadow-2xl"
                   style={{
                     backfaceVisibility: 'hidden',
                     transform: 'rotateY(180deg)',
                   }}
                 >
-                  <div className="flex h-20 w-20 items-center justify-center rounded-3xl border-2 border-cyan-300/60 bg-gradient-to-b from-cyan-400 to-fuchsia-600 shadow-xl shadow-cyan-500/30">
-                    <Hexagon className="h-10 w-10 text-white" />
-                  </div>
-                  <span className="font-display mt-4 text-xl font-bold tracking-widest text-white">
-                    CARD<span className="text-cyan-300">VERSE</span>
-                  </span>
-                  <span className="mt-1 font-mono text-xs text-slate-400">
-                    {card.code} • EDIÇÃO OFICIAL
+                  <span className="font-display text-3xl font-bold tracking-wider text-white">
+                    Card Verse
                   </span>
                 </div>
               </div>
@@ -200,9 +194,6 @@ export function CardDetailModal({
           <div className="flex flex-col gap-5">
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-lg border border-white/15 bg-white/5 px-2.5 py-0.5 font-mono text-xs text-slate-300">
-                  {card.code}
-                </span>
                 <span
                   className={`rounded-full border px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider ${theme.badgeClass}`}
                 >

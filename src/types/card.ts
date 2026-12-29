@@ -55,6 +55,11 @@ export interface CardInstance {
   source: CardAcquisitionSource;
   originLabel: string;
   lockedInTradeId: string | null;
+  isPrestige?: boolean;
+  upgradeLevel?: number;
+  bonusStrength?: number;
+  bonusSpeed?: number;
+  bonusDefense?: number;
   provenance: CardProvenanceEntry[];
 }
 
