@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { PACK_TIERS, type PackTierId } from '@/lib/packs-config';
 import { CARDS_PER_PACK, computeLevelProgress, countNewMilestonePacks } from '@/lib/progression';
 import { DEFAULT_RARITY_CONFIGS } from '@/lib/rarity';
 import { isServiceRoleConfigured } from '@/lib/supabase/config';
@@ -17,6 +18,10 @@ export interface PackStatus {
   nextPackLevel: number | null;
   starterPackAvailable: boolean;
   unopenedPacks: number;
+  dailySpins: number;
+  crystals: number;
+  dailyClaimAvailable: boolean;
+  dailyStreak: number;
   rarityConfigs: RarityConfig[];
 }
 
@@ -26,29 +31,27 @@ export interface OpenedCardResult {
   isNew: boolean;
 }
 
-/**
- * Cryptographically fair server-side rarity roll per individual card.
- */
-function rollRarity(configs: RarityConfig[]): CardRarity {
-  const activeConfigs = configs.length > 0 ? configs : DEFAULT_RARITY_CONFIGS;
-  const totalWeight = activeConfigs.reduce((sum, c) => sum + Math.max(0, c.dropChance), 0);
+function rollRarityFromWeights(
+  weights: Record<CardRarity, number>
+): CardRarity {
+  const entries = Object.entries(weights) as Array<[CardRarity, number]>;
+  const totalWeight = entries.reduce((sum, [, w]) => sum + Math.max(0, w), 0);
   if (totalWeight <= 0) return 'common';
 
-  // Precision to 2 decimal places (basis points)
   const scale = 100;
   const maxRoll = Math.round(totalWeight * scale);
   let target = crypto.randomInt(0, maxRoll);
 
-  for (const cfg of activeConfigs) {
-    const weight = Math.round(Math.max(0, cfg.dropChance) * scale);
-    if (target < weight) return cfg.id;
-    target -= weight;
+  for (const [rarity, w] of entries) {
+    const scaled = Math.round(Math.max(0, w) * scale);
+    if (target < scaled) return rarity;
+    target -= scaled;
   }
 
-  return activeConfigs[0].id;
+  return 'common';
 }
 
-function pickCardForRarity(
+export function pickCardForRarity(
   pool: CardDefinition[],
   rolledRarity: CardRarity
 ): CardDefinition {
@@ -56,7 +59,6 @@ function pickCardForRarity(
   if (ofRarity.length > 0) {
     return ofRarity[crypto.randomInt(0, ofRarity.length)];
   }
-  // Fallback to any eligible card if a rarity tier has no published cards yet
   return pool[crypto.randomInt(0, pool.length)];
 }
 
@@ -76,6 +78,10 @@ export async function getPlayerPackStatus(userId: string | null): Promise<PackSt
       nextPackLevel: prog.nextPackLevel,
       starterPackAvailable: true,
       unopenedPacks: 1,
+      dailySpins: 2,
+      crystals: 120,
+      dailyClaimAvailable: true,
+      dailyStreak: 0,
       rarityConfigs: catalog.rarityConfigs,
     };
   }
@@ -93,6 +99,10 @@ export async function getPlayerPackStatus(userId: string | null): Promise<PackSt
       nextPackLevel: prog.nextPackLevel,
       starterPackAvailable: false,
       unopenedPacks: 0,
+      dailySpins: 0,
+      crystals: 0,
+      dailyClaimAvailable: false,
+      dailyStreak: 0,
       rarityConfigs: catalog.rarityConfigs,
     };
   }
@@ -100,7 +110,9 @@ export async function getPlayerPackStatus(userId: string | null): Promise<PackSt
   const admin = createSupabaseAdminClient()!;
   const { data: profile } = await admin
     .from('profiles')
-    .select('level, xp, starter_pack_claimed, highest_rewarded_level, unopened_packs')
+    .select(
+      'level, xp, starter_pack_claimed, highest_rewarded_level, unopened_packs, daily_spins, crystals, last_daily_claim_at, daily_streak'
+    )
     .eq('id', userId)
     .single();
 
@@ -109,7 +121,6 @@ export async function getPlayerPackStatus(userId: string | null): Promise<PackSt
   const highestRewarded = Number(profile?.highest_rewarded_level ?? 1);
   let unopenedPacks = Number(profile?.unopened_packs ?? 0);
 
-  // Auto-sync any pending 3-level milestone packs safely on the server
   const newMilestones = countNewMilestonePacks(highestRewarded, prog.level);
   if (newMilestones > 0) {
     unopenedPacks += newMilestones;
@@ -124,6 +135,11 @@ export async function getPlayerPackStatus(userId: string | null): Promise<PackSt
       .eq('id', userId);
   }
 
+  const today = new Date().toISOString().slice(0, 10);
+  const lastClaimDate = profile?.last_daily_claim_at
+    ? String(profile.last_daily_claim_at).slice(0, 10)
+    : null;
+
   return {
     mode: 'supabase',
     authenticated: true,
@@ -135,13 +151,18 @@ export async function getPlayerPackStatus(userId: string | null): Promise<PackSt
     nextPackLevel: prog.nextPackLevel,
     starterPackAvailable: !Boolean(profile?.starter_pack_claimed),
     unopenedPacks,
+    dailySpins: Number(profile?.daily_spins ?? 0),
+    crystals: Number(profile?.crystals ?? 0),
+    dailyClaimAvailable: lastClaimDate !== today,
+    dailyStreak: Number(profile?.daily_streak ?? 0),
     rarityConfigs: catalog.rarityConfigs,
   };
 }
 
 export async function openPackOnServer(
   userId: string,
-  packType: 'starter' | 'earned'
+  packType: PackTierId,
+  paymentMethod: 'spins' | 'crystals' = 'spins'
 ): Promise<OpenedCardResult[]> {
   const catalog = await repoListCards(false);
   const pool = catalog.cards.filter(
@@ -154,11 +175,25 @@ export async function openPackOnServer(
     );
   }
 
+  let weights: Record<CardRarity, number> = {
+    common: 60,
+    rare: 25,
+    epic: 10,
+    legendary: 4,
+    mythic: 1,
+  };
+
+  for (const cfg of catalog.rarityConfigs ?? DEFAULT_RARITY_CONFIGS) {
+    weights[cfg.id] = cfg.dropChance;
+  }
+
   const admin = createSupabaseAdminClient();
   if (admin && isServiceRoleConfigured()) {
     const { data: profile, error: profErr } = await admin
       .from('profiles')
-      .select('starter_pack_claimed, unopened_packs')
+      .select(
+        'level, starter_pack_claimed, unopened_packs, daily_spins, crystals'
+      )
       .eq('id', userId)
       .single();
 
@@ -167,10 +202,6 @@ export async function openPackOnServer(
     }
 
     if (packType === 'starter') {
-      if (profile.starter_pack_claimed) {
-        throw new Error('Você já resgatou o seu Pacote Inicial.');
-      }
-      // Atomic conditional update prevents double-claiming on concurrent requests
       const { data: updated, error: updErr } = await admin
         .from('profiles')
         .update({
@@ -185,11 +216,11 @@ export async function openPackOnServer(
       if (updErr || !updated) {
         throw new Error('Pacote Inicial já foi resgatado.');
       }
-    } else {
+    } else if (packType === 'earned') {
       const currentPacks = Number(profile.unopened_packs ?? 0);
       if (currentPacks <= 0) {
         throw new Error(
-          'Você não possui pacotes disponíveis. Ganhe XP para subir de nível (1 pacote a cada 3 níveis)!'
+          'Você não possui pacotes de nível disponíveis. Suba de nível para ganhar mais!'
         );
       }
       const { data: updated, error: updErr } = await admin
@@ -206,20 +237,77 @@ export async function openPackOnServer(
       if (updErr || !updated) {
         throw new Error('Nenhum pacote disponível para abrir.');
       }
+    } else {
+      const tier = PACK_TIERS[packType];
+      if (Number(profile.level ?? 1) < tier.minLevel) {
+        throw new Error(
+          `Este pacote exige Nível ${tier.minLevel} (você está no Nível ${profile.level}).`
+        );
+      }
+      weights = tier.rarityWeights;
+
+      if (paymentMethod === 'crystals') {
+        const currentCrystals = Number(profile.crystals ?? 0);
+        if (currentCrystals < tier.crystalCost) {
+          throw new Error(
+            `Cristais insuficientes. Necessário: ${tier.crystalCost} Cristais.`
+          );
+        }
+        const { data: updated, error: updErr } = await admin
+          .from('profiles')
+          .update({
+            crystals: currentCrystals - tier.crystalCost,
+            updated_at: new Date().toISOString(),
+          })
+          .eq('id', userId)
+          .gte('crystals', tier.crystalCost)
+          .select('id')
+          .single();
+
+        if (updErr || !updated) {
+          throw new Error('Saldo de Cristais insuficiente.');
+        }
+      } else {
+        const currentSpins = Number(profile.daily_spins ?? 0);
+        if (currentSpins < tier.spinCost) {
+          throw new Error(
+            `Giros Diários insuficientes. Necessário: ${tier.spinCost} giros (resgate seu Daily ou use Cristais!).`
+          );
+        }
+        const { data: updated, error: updErr } = await admin
+          .from('profiles')
+          .update({
+            daily_spins: currentSpins - tier.spinCost,
+            updated_at: new Date().toISOString(),
+          })
+          .eq('id', userId)
+          .gte('daily_spins', tier.spinCost)
+          .select('id')
+          .single();
+
+        if (updErr || !updated) {
+          throw new Error('Giros Diários insuficientes.');
+        }
+      }
     }
+  } else if (packType === 'basic' || packType === 'advanced' || packType === 'elite') {
+    weights = PACK_TIERS[packType].rarityWeights;
   }
 
-  // Snapshot existing owned card IDs before minting to detect brand-new pulls
   const existingInv = await repoGetInventory(userId);
   const ownedSet = new Set(existingInv.instances.map((i) => i.cardId));
 
   const source = packType === 'starter' ? 'starter_pack' : 'level_pack';
   const originLabel =
-    packType === 'starter' ? 'Pacote Inicial' : 'Pacote de Progressão (Nível)';
+    packType === 'starter'
+      ? 'Pacote Inicial'
+      : packType === 'earned'
+      ? 'Pacote de Progressão (Nível)'
+      : PACK_TIERS[packType].name;
 
   const results: OpenedCardResult[] = [];
   for (let i = 0; i < CARDS_PER_PACK; i += 1) {
-    const rolledRarity = rollRarity(catalog.rarityConfigs);
+    const rolledRarity = rollRarityFromWeights(weights);
     const chosenCard = pickCardForRarity(pool, rolledRarity);
     const isNew = !ownedSet.has(chosenCard.id);
     ownedSet.add(chosenCard.id);

@@ -57,6 +57,15 @@ export default function MarketPage() {
     legendary: { upgrade_points: 150, xp: 400 },
     mythic: { upgrade_points: 400, xp: 1000 },
   });
+  const [marketValues, setMarketValues] = useState<
+    Record<CardRarity, { upgrade_points: number; xp: number }>
+  >({
+    common: { upgrade_points: 18, xp: 40 },
+    rare: { upgrade_points: 45, xp: 110 },
+    epic: { upgrade_points: 110, xp: 260 },
+    legendary: { upgrade_points: 260, xp: 650 },
+    mythic: { upgrade_points: 650, xp: 1600 },
+  });
 
   const [cardsMap, setCardsMap] = useState<Map<string, CardDefinition>>(
     new Map()
@@ -68,7 +77,6 @@ export default function MarketPage() {
   const [currencyType, setCurrencyType] = useState<'upgrade_points' | 'xp'>(
     'upgrade_points'
   );
-  const [price, setPrice] = useState('50');
 
   const [upgradeInstanceId, setUpgradeInstanceId] = useState('');
   const [upgradeAttr, setUpgradeAttr] = useState<
@@ -111,6 +119,7 @@ export default function MarketPage() {
         setUpgradePoints(m.upgradePoints ?? 0);
         setXp(m.xp ?? 0);
         if (m.systemValues) setSystemValues(m.systemValues);
+        if (m.marketValues) setMarketValues(m.marketValues);
       }
 
       const cData = await cardsRes.json();
@@ -149,7 +158,6 @@ export default function MarketPage() {
               action: 'list',
               instanceId: selectedInstanceId,
               currencyType,
-              price: Number(price),
             };
 
       const res = await fetch('/api/market', {
@@ -398,16 +406,13 @@ export default function MarketPage() {
             </select>
 
             {sellMode === 'market' ? (
-              <input
-                type="number"
-                min={1}
-                max={100000}
-                required
-                value={price}
-                onChange={(e) => setPrice(e.target.value)}
-                placeholder="Valor pedido"
-                className="rounded-xl border-2 border-white/15 bg-black/50 px-3.5 py-2.5 text-sm text-white"
-              />
+              <div className="flex items-center rounded-xl border-2 border-cyan-400/35 bg-cyan-950/30 px-3.5 py-2.5 text-xs font-bold text-cyan-200">
+                {selectedSellDef
+                  ? `Valor Fixo (Raridade): ${
+                      marketValues[selectedSellDef.rarity][currencyType]
+                    } ${currencyType === 'xp' ? 'XP' : 'PM'}`
+                  : 'Valor definido pela raridade'}
+              </div>
             ) : (
               <div className="flex items-center rounded-xl border-2 border-amber-400/30 bg-amber-950/30 px-3.5 py-2.5 text-xs font-bold text-amber-200">
                 {selectedSellDef

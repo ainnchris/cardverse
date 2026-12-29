@@ -13,6 +13,14 @@ const SYSTEM_SELL_VALUES: Record<CardRarity, { upgrade_points: number; xp: numbe
   mythic: { upgrade_points: 400, xp: 1000 },
 };
 
+const MARKET_LISTING_VALUES: Record<CardRarity, { upgrade_points: number; xp: number }> = {
+  common: { upgrade_points: 18, xp: 40 },
+  rare: { upgrade_points: 45, xp: 110 },
+  epic: { upgrade_points: 110, xp: 260 },
+  legendary: { upgrade_points: 260, xp: 650 },
+  mythic: { upgrade_points: 650, xp: 1600 },
+};
+
 export async function GET() {
   try {
     if (!isServiceRoleConfigured()) {
@@ -20,6 +28,7 @@ export async function GET() {
         listings: [],
         upgradePoints: 0,
         systemValues: SYSTEM_SELL_VALUES,
+        marketValues: MARKET_LISTING_VALUES,
       });
     }
 
@@ -54,6 +63,7 @@ export async function GET() {
       upgradePoints: Number(profileRes.data?.upgrade_points ?? 0),
       xp: Number(profileRes.data?.xp ?? 0),
       systemValues: SYSTEM_SELL_VALUES,
+      marketValues: MARKET_LISTING_VALUES,
     });
   } catch (err) {
     console.error('[GET /api/market]', err);
@@ -153,24 +163,16 @@ export async function POST(request: Request) {
       });
     }
 
-    // 2. List a card on the Global Market for other players
+    // 2. List a card on the Global Market (fixed price calculated by card rarity on server)
     if (action === 'list') {
       const instanceId =
         typeof body.instanceId === 'string' ? body.instanceId : '';
       const currencyType =
         body.currencyType === 'xp' ? 'xp' : 'upgrade_points';
-      const price = Math.floor(Number(body.price));
-
-      if (!Number.isFinite(price) || price < 1 || price > 100000) {
-        return NextResponse.json(
-          { error: 'Informe um valor entre 1 e 100.000.' },
-          { status: 400 }
-        );
-      }
 
       const { data: inst } = await admin
         .from('card_instances')
-        .select('instance_id, card_id, owner_id, locked_in_trade_id')
+        .select('instance_id, card_id, owner_id, locked_in_trade_id, cards(rarity)')
         .eq('instance_id', instanceId)
         .single();
 
@@ -186,6 +188,10 @@ export async function POST(request: Request) {
           { status: 400 }
         );
       }
+
+      const cardObj = inst.cards as unknown as { rarity?: CardRarity } | null;
+      const rarity: CardRarity = cardObj?.rarity ?? 'common';
+      const price = MARKET_LISTING_VALUES[rarity][currencyType];
 
       const { data: listing, error: insErr } = await admin
         .from('market_listings')

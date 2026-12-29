@@ -5,18 +5,22 @@ import Link from 'next/link';
 import {
   Award,
   BookOpen,
+  CalendarCheck2,
   Crown,
   Flame,
+  Gem,
   Gift,
   Loader2,
   Lock,
   LogIn,
   PackageOpen,
   RotateCcw,
+  Sparkles,
   Volume2,
   VolumeX,
 } from 'lucide-react';
 import { HoloCard } from '@/components/cards/HoloCard';
+import { DAILY_REWARD, PACK_TIERS, type PackTierId } from '@/lib/packs-config';
 import { CARDS_PER_PACK } from '@/lib/progression';
 import { DEFAULT_RARITY_CONFIGS, RARITY_THEMES } from '@/lib/rarity';
 import {
@@ -35,6 +39,8 @@ export default function PacksPage() {
   const [openedResults, setOpenedResults] = useState<OpenedCardResult[]>([]);
   const [rouletteIdx, setRouletteIdx] = useState(0);
   const [muted, setMuted] = useState(false);
+  const [claimingDaily, setClaimingDaily] = useState(false);
+  const [dailyNotice, setDailyNotice] = useState<string | null>(null);
   const [errorText, setErrorText] = useState<string | null>(null);
   const timersRef = useRef<Array<ReturnType<typeof setTimeout>>>([]);
 
@@ -65,9 +71,33 @@ export default function PacksPage() {
       ? status.rarityConfigs
       : DEFAULT_RARITY_CONFIGS;
 
-  const handleOpenPack = async (type: 'starter' | 'earned') => {
+  const handleClaimDaily = async () => {
+    setClaimingDaily(true);
+    setDailyNotice(null);
+    setErrorText(null);
+    try {
+      const res = await fetch('/api/daily', { method: 'POST' });
+      const data = await res.json();
+      if (!res.ok) {
+        setErrorText(data.error ?? 'Erro ao resgatar Daily.');
+        return;
+      }
+      setDailyNotice(
+        `Daily resgatado! +${data.spinsAdded} Giros Diários e +${data.crystalsAdded} Cristais!`
+      );
+      await loadStatus();
+    } finally {
+      setClaimingDaily(false);
+    }
+  };
+
+  const handleOpenPack = async (
+    type: PackTierId,
+    paymentMethod: 'spins' | 'crystals' = 'spins'
+  ) => {
     clearAllTimers();
     setErrorText(null);
+    setDailyNotice(null);
     setOpenedResults([]);
     setPhase('spinning');
 
@@ -93,7 +123,7 @@ export default function PacksPage() {
         fetch('/api/packs/open', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ type }),
+          body: JSON.stringify({ type, paymentMethod }),
         }),
         new Promise((resolve) => setTimeout(resolve, 2600)),
       ]);
@@ -197,11 +227,20 @@ export default function PacksPage() {
 
             <div className="rounded-2xl border-2 border-white/15 border-b-4 border-b-slate-950 bg-[#0b1022] px-5 py-3">
               <div className="text-[11px] font-extrabold uppercase text-slate-400">
-                Pacotes Disponíveis
+                Giros Diários
               </div>
               <div className="font-display mt-0.5 text-2xl font-bold text-cyan-300">
-                {(status?.unopenedPacks ?? 0) +
-                  (status?.starterPackAvailable ? 1 : 0)}
+                {status?.dailySpins ?? 0}
+              </div>
+            </div>
+
+            <div className="rounded-2xl border-2 border-white/15 border-b-4 border-b-slate-950 bg-[#0b1022] px-5 py-3">
+              <div className="flex items-center gap-1 text-[11px] font-extrabold uppercase text-slate-400">
+                <Gem className="h-3.5 w-3.5 text-fuchsia-400" />
+                Cristais
+              </div>
+              <div className="font-display mt-0.5 text-2xl font-bold text-fuchsia-300">
+                {status?.crystals ?? 0}
               </div>
             </div>
           </div>
@@ -270,6 +309,47 @@ export default function PacksPage() {
         <div className="rounded-2xl border-2 border-rose-500/45 bg-rose-950/50 px-5 py-3.5 text-sm font-bold text-rose-200">
           {errorText}
         </div>
+      )}
+
+      {dailyNotice && (
+        <div className="rounded-2xl border-2 border-emerald-400/50 bg-emerald-950/50 px-5 py-3.5 text-sm font-bold text-emerald-200">
+          {dailyNotice}
+        </div>
+      )}
+
+      {/* Daily Check-in Banner */}
+      {status?.authenticated && (
+        <section className="cv-panel flex flex-col items-start justify-between gap-4 p-6 sm:flex-row sm:items-center">
+          <div className="flex items-center gap-4">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border-2 border-amber-400/50 bg-amber-950/50 text-amber-300">
+              <CalendarCheck2 className="h-6 w-6" />
+            </div>
+            <div>
+              <h2 className="font-display text-lg font-bold text-white">
+                Recompensa Diária (Daily) • Sequência: {status.dailyStreak} dia(s)
+              </h2>
+              <p className="text-xs font-semibold text-slate-300">
+                Resgate todo dia +{DAILY_REWARD.spins} Giros Diários e +{DAILY_REWARD.crystals} Cristais para abrir pacotes ou comprar na Loja Diária!
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            disabled={!status.dailyClaimAvailable || claimingDaily}
+            onClick={() => void handleClaimDaily()}
+            className="cv-btn-primary shrink-0 px-5 py-3 text-xs disabled:opacity-45"
+          >
+            {claimingDaily ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Sparkles className="h-4 w-4" />
+            )}
+            {status.dailyClaimAvailable
+              ? `Resgatar Daily (+${DAILY_REWARD.spins} Giros, +${DAILY_REWARD.crystals} Cristais)`
+              : 'Daily de hoje já resgatado'}
+          </button>
+        </section>
       )}
 
       {/* Pack Selection Grid */}
@@ -355,6 +435,81 @@ export default function PacksPage() {
                 : 'Nenhum pacote disponível no momento'}
             </button>
           </div>
+        </div>
+      </section>
+
+      {/* Tiered Packs (Require Level + Daily Spins or Crystals) */}
+      <section className="space-y-4">
+        <div>
+          <h2 className="font-display text-2xl font-bold text-white">
+            Pacotes por Categoria &amp; Nível
+          </h2>
+          <p className="text-xs font-semibold text-slate-400">
+            Use seus Giros Diários ou Cristais para abrir pacotes com chances melhores conforme seu nível sobe.
+          </p>
+        </div>
+
+        <div className="grid gap-6 md:grid-cols-3">
+          {(['basic', 'advanced', 'elite'] as const).map((tierKey) => {
+            const tier = PACK_TIERS[tierKey];
+            const unlocked = (status?.level ?? 1) >= tier.minLevel;
+
+            return (
+              <div
+                key={tier.id}
+                className={`cv-panel flex flex-col justify-between p-6 ${
+                  !unlocked ? 'opacity-75' : ''
+                }`}
+              >
+                <div>
+                  <div className="flex items-center justify-between">
+                    <span className="font-display rounded-xl border border-cyan-400/40 bg-cyan-950/50 px-3 py-1 text-xs font-bold text-cyan-200">
+                      Requer Nível {tier.minLevel}
+                    </span>
+                    {!unlocked && <Lock className="h-4 w-4 text-amber-400" />}
+                  </div>
+
+                  <h3 className="font-display mt-3 text-xl font-bold text-white">
+                    {tier.name}
+                  </h3>
+                  <p className="mt-1 text-xs font-semibold text-slate-300">
+                    {tier.description}
+                  </p>
+                </div>
+
+                <div className="mt-5 space-y-2">
+                  <button
+                    type="button"
+                    disabled={
+                      !status?.authenticated ||
+                      !unlocked ||
+                      (status?.dailySpins ?? 0) < tier.spinCost ||
+                      phase !== 'idle'
+                    }
+                    onClick={() => void handleOpenPack(tier.id, 'spins')}
+                    className="cv-btn-primary w-full py-2.5 text-xs disabled:opacity-45"
+                  >
+                    <PackageOpen className="h-4 w-4" />
+                    Abrir com {tier.spinCost} Giro(s)
+                  </button>
+                  <button
+                    type="button"
+                    disabled={
+                      !status?.authenticated ||
+                      !unlocked ||
+                      (status?.crystals ?? 0) < tier.crystalCost ||
+                      phase !== 'idle'
+                    }
+                    onClick={() => void handleOpenPack(tier.id, 'crystals')}
+                    className="cv-btn-dark w-full py-2 text-xs disabled:opacity-45"
+                  >
+                    <Gem className="h-3.5 w-3.5 text-fuchsia-400" />
+                    Abrir com {tier.crystalCost} Cristais
+                  </button>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </section>
 

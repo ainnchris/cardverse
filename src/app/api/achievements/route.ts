@@ -75,8 +75,8 @@ export async function GET() {
     if (uniqueCardIds.size >= 1) earnedKeys.add('first_card');
     if (uniqueCardIds.size >= 10) earnedKeys.add('cards_10');
     if (uniqueCardIds.size >= 50) earnedKeys.add('cards_50');
-    if (pct >= 50) earnedKeys.add('pct_50');
-    if (totalActive > 0 && pct >= 100) earnedKeys.add('pct_100');
+    if (totalActive >= 10 && pct >= 50) earnedKeys.add('pct_50');
+    if (totalActive >= 10 && pct >= 100) earnedKeys.add('pct_100');
     if (raritiesOwned.has('epic')) earnedKeys.add('first_epic');
     if (raritiesOwned.has('legendary')) earnedKeys.add('first_legendary');
     if (raritiesOwned.has('mythic')) earnedKeys.add('first_mythic');

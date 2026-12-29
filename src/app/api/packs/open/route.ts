@@ -1,7 +1,10 @@
 import { NextResponse } from 'next/server';
+import type { PackTierId } from '@/lib/packs-config';
 import { getCurrentAuthContext } from '@/lib/server/auth';
 import { LOCAL_DEV_PLAYER_ID } from '@/lib/server/db';
 import { openPackOnServer } from '@/lib/server/packs';
+
+const VALID_TYPES: PackTierId[] = ['starter', 'earned', 'basic', 'advanced', 'elite'];
 
 export async function POST(request: Request) {
   try {
@@ -17,9 +20,12 @@ export async function POST(request: Request) {
       auth.mode === 'supabase' ? auth.profile!.id : LOCAL_DEV_PLAYER_ID;
 
     const body = await request.json();
-    const type = body.type === 'starter' ? 'starter' : 'earned';
+    const type: PackTierId = VALID_TYPES.includes(body.type)
+      ? body.type
+      : 'earned';
+    const paymentMethod = body.paymentMethod === 'crystals' ? 'crystals' : 'spins';
 
-    const results = await openPackOnServer(userId, type);
+    const results = await openPackOnServer(userId, type, paymentMethod);
 
     return NextResponse.json({
       packType: type,
