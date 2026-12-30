@@ -144,11 +144,6 @@ export default async function HomePage() {
 
         <div className="relative grid items-center gap-10 lg:grid-cols-[1.1fr_1fr]">
           <div className="space-y-6">
-            <div className="font-display inline-flex items-center gap-2 rounded-xl border-2 border-cyan-400/40 border-b-4 border-b-cyan-900 bg-cyan-950/60 px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider text-cyan-200">
-              <Gamepad2 className="h-4 w-4 text-cyan-300" />
-              Season 01 • Arena Digital TCG
-            </div>
-
             <h1 className="font-display text-4xl font-bold tracking-tight text-white drop-shadow sm:text-5xl lg:text-6xl">
               Colecione, Evolua &amp;{' '}
               <span className="bg-gradient-to-r from-cyan-300 via-sky-300 to-amber-300 bg-clip-text text-transparent">

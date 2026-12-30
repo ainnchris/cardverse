@@ -273,11 +273,7 @@ export default function TradesPage() {
   return (
     <div className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
       <section className="cv-panel p-6 sm:p-8">
-        <div className="font-display inline-flex items-center gap-2 rounded-xl border-2 border-emerald-400/45 bg-emerald-950/50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-emerald-200">
-          <ArrowLeftRight className="h-4 w-4 text-emerald-300" />
-          Etapa 4 • Trocas Atômicas
-        </div>
-        <h1 className="font-display mt-3 text-3xl font-bold text-white">
+        <h1 className="font-display text-3xl font-bold text-white">
           Central de Trocas entre Jogadores
         </h1>
         <p className="mt-1 text-sm font-semibold text-slate-300">

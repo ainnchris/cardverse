@@ -85,11 +85,7 @@ export default function EventsPage() {
   return (
     <div className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
       <section className="cv-panel p-6 sm:p-8">
-        <div className="font-display inline-flex items-center gap-2 rounded-xl border-2 border-amber-400/45 bg-amber-950/50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-amber-200">
-          <CalendarClock className="h-4 w-4 text-amber-300" />
-          Etapa 6 • Edições Limitadas
-        </div>
-        <h1 className="font-display mt-3 text-3xl font-bold text-white">
+        <h1 className="font-display text-3xl font-bold text-white">
           Eventos &amp; Cartas Exclusivas
         </h1>
         <p className="mt-1 text-sm font-semibold text-slate-300">

@@ -88,9 +88,6 @@ export function Navbar() {
             <span className="font-display text-lg font-bold tracking-wide text-white">
               Card <span className="text-cyan-300">Verse</span>
             </span>
-            <span className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-amber-300">
-              TCG Arena
-            </span>
           </div>
         </Link>
 

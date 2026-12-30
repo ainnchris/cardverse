@@ -45,7 +45,7 @@ export default function RootLayout({
         <main className="flex-1">{children}</main>
         <footer className="border-t-2 border-white/10 bg-[#050711] py-6 text-center text-xs font-semibold text-slate-400">
           <div className="mx-auto max-w-7xl px-4">
-            CARDVERSE TCG • Coleção, Progressão &amp; Arena Digital
+            © 2026 Card Verse — Todos os direitos reservados
           </div>
         </footer>
       </body>

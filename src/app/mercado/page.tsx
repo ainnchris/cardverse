@@ -296,11 +296,7 @@ export default function MarketPage() {
       <section className="cv-panel p-6 sm:p-8">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <div className="font-display inline-flex items-center gap-2 rounded-xl border-2 border-amber-400/45 bg-amber-950/50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-amber-200">
-              <Store className="h-4 w-4 text-amber-300" />
-              Mercado Global &amp; Forja
-            </div>
-            <h1 className="font-display mt-3 text-3xl font-bold text-white">
+            <h1 className="font-display text-3xl font-bold text-white">
               Venda Cartas, Ganhe XP ou Melhore seu Deck
             </h1>
             <p className="mt-1 text-sm font-semibold text-slate-300">
