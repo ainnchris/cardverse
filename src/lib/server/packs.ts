@@ -135,9 +135,12 @@ export async function getPlayerPackStatus(userId: string | null): Promise<PackSt
       .eq('id', userId);
   }
 
-  const today = new Date().toISOString().slice(0, 10);
+  const brFormatter = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Sao_Paulo',
+  });
+  const today = brFormatter.format(new Date());
   const lastClaimDate = profile?.last_daily_claim_at
-    ? String(profile.last_daily_claim_at).slice(0, 10)
+    ? brFormatter.format(new Date(String(profile.last_daily_claim_at)))
     : null;
 
   return {

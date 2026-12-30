@@ -4,6 +4,12 @@ import { getCurrentAuthContext } from '@/lib/server/auth';
 import { isServiceRoleConfigured } from '@/lib/supabase/config';
 import { createSupabaseAdminClient } from '@/lib/supabase/server';
 
+function getBrasiliaDateStr(date: Date): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Sao_Paulo',
+  }).format(date);
+}
+
 export async function POST() {
   try {
     const auth = await getCurrentAuthContext();
@@ -39,9 +45,9 @@ export async function POST() {
     }
 
     const now = new Date();
-    const today = now.toISOString().slice(0, 10);
+    const today = getBrasiliaDateStr(now);
     const lastClaimDate = profile.last_daily_claim_at
-      ? String(profile.last_daily_claim_at).slice(0, 10)
+      ? getBrasiliaDateStr(new Date(String(profile.last_daily_claim_at)))
       : null;
 
     if (lastClaimDate === today) {
@@ -51,9 +57,7 @@ export async function POST() {
       );
     }
 
-    const yesterday = new Date(now.getTime() - 86_400_000)
-      .toISOString()
-      .slice(0, 10);
+    const yesterday = getBrasiliaDateStr(new Date(now.getTime() - 86_400_000));
     const nextStreak =
       lastClaimDate === yesterday ? Number(profile.daily_streak ?? 0) + 1 : 1;
 

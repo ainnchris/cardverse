@@ -526,33 +526,34 @@ export default function PacksPage() {
           />
 
           {phase === 'spinning' ? (
-            <div className="relative flex flex-col items-center text-center">
+            <div className="relative flex h-full w-full flex-col items-center justify-center text-center">
+              {/* Sleek Black Card-Back Spinning in 3D */}
               <div className="relative flex items-center justify-center">
-                <div className="pointer-events-none absolute h-80 w-80 animate-ping rounded-full border-2 border-cyan-400/35" />
-                <div className="pointer-events-none absolute h-72 w-72 rounded-full bg-gradient-to-tr from-cyan-500/30 via-sky-500/20 to-amber-400/30 blur-3xl" />
+                <div className="pointer-events-none absolute h-80 w-80 animate-ping rounded-full border border-cyan-400/25" />
+                <div className="pointer-events-none absolute h-72 w-72 rounded-full bg-cyan-500/15 blur-3xl" />
                 <div
-                  className="cv-pack-shake relative flex h-64 w-44 flex-col items-center justify-center rounded-3xl border-4 border-cyan-300 bg-gradient-to-b from-cyan-500 via-sky-600 to-amber-500 p-4 shadow-2xl shadow-cyan-500/50"
+                  className="relative flex aspect-[5/7] w-56 flex-col items-center justify-center rounded-2xl border-2 border-white/25 border-b-[6px] border-b-neutral-900 bg-[#050507] p-6 shadow-2xl shadow-cyan-500/25"
                   style={{
-                    transform: `perspective(900px) rotateY(${rouletteIdx * 45}deg)`,
+                    transform: `perspective(1000px) rotateY(${rouletteIdx * 45}deg)`,
                     transition: 'transform 160ms ease-out',
                   }}
                 >
-                  <PackageOpen className="h-16 w-16 text-white drop-shadow-lg" />
-                  <span className="font-display mt-3 text-base font-bold uppercase tracking-widest text-white">
-                    CARD VERSE
+                  <span className="font-display text-2xl font-bold tracking-wider text-white">
+                    Card Verse
                   </span>
                 </div>
               </div>
 
-              <div className="mt-10 space-y-2.5">
-                <div className="text-xs font-extrabold uppercase tracking-[0.3em] text-cyan-300">
+              {/* Clean bottom-center rarity calibrator (no border box) */}
+              <div className="fixed inset-x-0 bottom-10 flex flex-col items-center gap-1.5 px-4 text-center">
+                <div className="text-[11px] font-extrabold uppercase tracking-[0.35em] text-slate-400">
                   Calibrando Raridade...
                 </div>
                 <div
-                  className={`font-display inline-flex items-center gap-3 rounded-2xl border-2 px-7 py-3 text-2xl font-bold shadow-2xl transition-all duration-100 ${activeRouletteTheme.badgeClass}`}
+                  className={`font-display flex items-center gap-3 text-2xl font-bold tracking-wide transition-colors duration-100 ${activeRouletteTheme.textClass}`}
                 >
                   <span>{activeRouletteItem.label}</span>
-                  <span className="rounded-lg bg-black/50 px-2.5 py-0.5 font-mono text-sm">
+                  <span className="font-mono text-base text-slate-300">
                     {activeRouletteItem.dropChance}%
                   </span>
                 </div>
