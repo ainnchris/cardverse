@@ -5,6 +5,8 @@ import {
   toBattleSnapshot,
   type BotDifficulty,
 } from '@/lib/server/battles';
+import { newDuel } from '@/lib/duel';
+import type { CardDefinition } from '@/types/card';
 import { repoGetInventory, repoListCards } from '@/lib/server/repository';
 import { isServiceRoleConfigured } from '@/lib/supabase/config';
 import { createSupabaseAdminClient } from '@/lib/supabase/server';
@@ -160,64 +162,64 @@ export async function POST(request: Request) {
         );
       }
 
+      return createDuel({ mode: 'bot', bot_difficulty: difficulty, opponent_id: null }, botDeck);
+    }
+
+    // PvP: ataca o time de defesa do amigo (ou as 3 cartas mais fortes dele)
+    const opponentId = typeof body.opponentId === 'string' ? body.opponentId.trim() : '';
+    if (!opponentId || opponentId === auth.profile.id) {
+      return NextResponse.json({ error: 'Selecione um oponente válido.' }, { status: 400 });
+    }
+    const [theirs, saved] = await Promise.all([
+      repoGetInventory(opponentId),
+      admin.from('profiles').select('defense_team').eq('id', opponentId).maybeSingle(),
+    ]);
+    const owned = new Map(theirs.instances.map((i) => [i.instanceId, cardMap.get(i.cardId)]));
+    const power = (c: CardDefinition) => c.stats.strength + c.stats.speed + c.stats.defense;
+    const chosen = ((saved.data?.defense_team ?? []) as string[]).flatMap((i) => owned.get(i) ?? []);
+    const best = [...owned.values()].flatMap((c) => c ?? []).sort((a, b) => power(b) - power(a));
+    const defense = (chosen.length ? chosen : best).slice(0, 3).map(toBattleSnapshot);
+    if (!defense.length) {
+      return NextResponse.json({ error: 'Esse jogador ainda não tem cartas.' }, { status: 400 });
+    }
+    while (defense.length < 3) defense.push(defense[0]);
+    return createDuel({ mode: 'pvp', opponent_id: opponentId }, defense);
+
+    async function createDuel(extra: object, foe: ReturnType<typeof toBattleSnapshot>[]) {
       const { data: battle, error } = await admin
         .from('battles')
         .insert({
-          mode: 'bot',
-          bot_difficulty: difficulty,
-          challenger_id: auth.profile.id,
-          opponent_id: null,
+          ...extra,
+          challenger_id: auth.profile!.id,
           challenger_cards: challengerDeck,
-          opponent_cards: botDeck,
+          opponent_cards: foe,
+          rounds: newDuel(challengerDeck, foe),
           status: 'active',
         })
         .select('*')
         .single();
-
-      if (error || !battle) {
-        return NextResponse.json(
-          { error: error?.message ?? 'Erro ao criar batalha.' },
-          { status: 400 }
-        );
-      }
-
+      if (error) return NextResponse.json({ error: error.message }, { status: 400 });
       return NextResponse.json({ battle }, { status: 201 });
     }
-
-    // PvP challenge
-    const opponentId =
-      typeof body.opponentId === 'string' ? body.opponentId.trim() : '';
-    if (!opponentId || opponentId === auth.profile.id) {
-      return NextResponse.json(
-        { error: 'Selecione um oponente válido.' },
-        { status: 400 }
-      );
-    }
-
-    const { data: battle, error } = await admin
-      .from('battles')
-      .insert({
-        mode: 'pvp',
-        challenger_id: auth.profile.id,
-        opponent_id: opponentId,
-        challenger_cards: challengerDeck,
-        opponent_cards: [],
-        status: 'pending_accept',
-      })
-      .select('*')
-      .single();
-
-    if (error || !battle) {
-      return NextResponse.json(
-        { error: error?.message ?? 'Erro ao enviar desafio PvP.' },
-        { status: 400 }
-      );
-    }
-
-    return NextResponse.json({ battle }, { status: 201 });
   } catch (err) {
-    const message =
-      err instanceof Error ? err.message : 'Erro ao criar batalha.';
+    const message = err instanceof Error ? err.message : 'Erro ao criar batalha.';
     return NextResponse.json({ error: message }, { status: 400 });
   }
+}
+
+// Salva o time de defesa usado quando um amigo te ataca
+export async function PUT(request: Request) {
+  const auth = await getCurrentAuthContext();
+  if (!isServiceRoleConfigured() || !auth.profile) {
+    return NextResponse.json({ error: 'Autenticação necessária.' }, { status: 401 });
+  }
+  const { instanceIds } = await request.json();
+  if (!Array.isArray(instanceIds) || instanceIds.length < 1 || instanceIds.length > 3) {
+    return NextResponse.json({ error: 'Selecione de 1 a 3 cartas.' }, { status: 400 });
+  }
+  const { error } = await createSupabaseAdminClient()!
+    .from('profiles').update({ defense_team: instanceIds }).eq('id', auth.profile.id);
+  return error
+    ? NextResponse.json({ error: error.message }, { status: 400 })
+    : NextResponse.json({ ok: true });
 }

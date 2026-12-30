@@ -6,18 +6,15 @@ import {
   Bot,
   Loader2,
   LogIn,
-  Shield,
   Swords,
-  Trophy,
   Users,
-  Zap,
 } from 'lucide-react';
 import type {
-  BattleAttribute,
   BattleCardSnapshot,
-  BattleRoundResult,
   BotDifficulty,
 } from '@/lib/server/battles';
+import { DuelArena } from '@/components/battle/DuelArena';
+import type { Duel } from '@/lib/duel';
 import type { CardDefinition, CardInstance } from '@/types/card';
 
 interface BattleRecord {
@@ -28,7 +25,7 @@ interface BattleRecord {
   opponent_id: string | null;
   challenger_cards: BattleCardSnapshot[];
   opponent_cards: BattleCardSnapshot[];
-  rounds: BattleRoundResult[];
+  rounds: Duel;
   current_round: number;
   challenger_score: number;
   opponent_score: number;
@@ -54,7 +51,6 @@ export default function BattlesPage() {
 
   const [battles, setBattles] = useState<BattleRecord[]>([]);
   const [activeBattle, setActiveBattle] = useState<BattleRecord | null>(null);
-  const [selectedAttr, setSelectedAttr] = useState<BattleAttribute>('strength');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -127,31 +123,6 @@ export default function BattlesPage() {
         setMessage(data.error ?? 'Erro ao iniciar batalha.');
         return;
       }
-      if (data.battle.status === 'active') {
-        setActiveBattle(data.battle);
-      } else {
-        setMessage('Desafio PvP enviado! Aguardando o oponente aceitar.');
-      }
-      await loadData();
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const handlePlayRound = async (cardIndex: number) => {
-    if (!activeBattle) return;
-    setBusy(true);
-    try {
-      const res = await fetch(`/api/battles/${activeBattle.id}/play`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ cardIndex, attribute: selectedAttr }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setMessage(data.error ?? 'Erro na jogada.');
-        return;
-      }
       setActiveBattle(data.battle);
       await loadData();
     } finally {
@@ -159,28 +130,13 @@ export default function BattlesPage() {
     }
   };
 
-  const handleAcceptPvp = async (battleId: string) => {
-    if (selectedIds.length === 0) {
-      setMessage('Selecione suas cartas abaixo antes de aceitar o desafio!');
-      return;
-    }
-    setBusy(true);
-    try {
-      const res = await fetch(`/api/battles/${battleId}/play`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'accept_pvp', instanceIds: selectedIds }),
-      });
-      const data = await res.json();
-      if (res.ok) {
-        setActiveBattle(data.battle);
-        await loadData();
-      } else {
-        setMessage(data.error ?? 'Erro ao aceitar desafio.');
-      }
-    } finally {
-      setBusy(false);
-    }
+  const saveDefense = async () => {
+    const res = await fetch('/api/battles', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ instanceIds: selectedIds }),
+    });
+    setMessage(res.ok ? 'Time de defesa salvo!' : (await res.json()).error);
   };
 
   if (loading) {
@@ -222,7 +178,7 @@ export default function BattlesPage() {
           Arena de Batalha Card Verse
         </h1>
         <p className="mt-1 text-sm font-semibold text-slate-300">
-          Escolha até 3 cartas, selecione o atributo de combate (Força, Velocidade ou Defesa) em cada rodada e vença 2 rodadas para ganhar XP!
+          Arraste sua carta até a carta da frente do rival para atacar, ou sobre outra carta sua para um golpe em dupla. A 1ª carta que você escolher vai na frente. Quebre as 3 para vencer!
         </p>
       </section>
 
@@ -232,142 +188,9 @@ export default function BattlesPage() {
         </div>
       )}
 
-      {/* Active Battle Arena */}
       {activeBattle && (
-        <section className="cv-panel space-y-6 p-6">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <h2 className="font-display text-2xl font-bold text-white">
-                {activeBattle.status === 'finished'
-                  ? 'Batalha Encerrada!'
-                  : `Rodada ${activeBattle.current_round} de 3`}
-              </h2>
-              <p className="text-xs font-semibold text-slate-400">
-                Placar: Você {activeBattle.challenger_score} x{' '}
-                {activeBattle.opponent_score} Adversário
-              </p>
-            </div>
-
-            {activeBattle.status === 'finished' && (
-              <div className="flex items-center gap-3">
-                <span className="font-display inline-flex items-center gap-2 rounded-xl bg-amber-400 px-4 py-2 text-sm font-extrabold text-slate-950">
-                  <Trophy className="h-4 w-4" />+
-                  {activeBattle.challenger_id === currentUserId
-                    ? activeBattle.xp_awarded_challenger
-                    : activeBattle.xp_awarded_opponent}{' '}
-                  XP Ganhos!
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setActiveBattle(null)}
-                  className="cv-btn-dark px-4 py-2 text-xs"
-                >
-                  Nova Batalha
-                </button>
-              </div>
-            )}
-          </div>
-
-          {/* Attribute selector */}
-          {activeBattle.status === 'active' && (
-            <div className="space-y-3">
-              <div className="text-xs font-extrabold uppercase tracking-wider text-slate-300">
-                1. Escolha o Atributo da Rodada:
-              </div>
-              <div className="flex flex-wrap gap-2.5">
-                {(
-                  [
-                    { id: 'strength', label: 'Força', icon: Swords },
-                    { id: 'speed', label: 'Velocidade', icon: Zap },
-                    { id: 'defense', label: 'Defesa', icon: Shield },
-                  ] as const
-                ).map(({ id, label, icon: Icon }) => (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => setSelectedAttr(id)}
-                    className={`font-display flex items-center gap-2 rounded-xl border-2 px-4 py-2 text-xs font-bold transition ${
-                      selectedAttr === id
-                        ? 'border-cyan-400 bg-cyan-500/25 text-white'
-                        : 'border-white/15 bg-black/40 text-slate-300'
-                    }`}
-                  >
-                    <Icon className="h-4 w-4" />
-                    {label}
-                  </button>
-                ))}
-              </div>
-
-              <div className="pt-2 text-xs font-extrabold uppercase tracking-wider text-slate-300">
-                2. Clique na Carta para Jogar:
-              </div>
-              <div className="grid gap-3 sm:grid-cols-3">
-                {(activeBattle.challenger_id === currentUserId
-                  ? activeBattle.challenger_cards
-                  : activeBattle.opponent_cards
-                ).map((c, idx) => (
-                  <button
-                    key={`${c.cardId}-${idx}`}
-                    type="button"
-                    disabled={busy}
-                    onClick={() => void handlePlayRound(idx)}
-                    className="flex items-center gap-3 rounded-2xl border-2 border-white/15 bg-black/50 p-3 text-left transition hover:border-cyan-400"
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={c.imageUrl}
-                      alt={c.name}
-                      className="h-14 w-11 rounded-lg object-cover"
-                    />
-                    <div className="min-w-0 flex-1">
-                      <div className="font-display truncate text-sm font-bold text-white">
-                        {c.name}
-                      </div>
-                      <div className="mt-1 font-mono text-[11px] text-slate-300">
-                        F:{c.strength} • V:{c.speed} • D:{c.defense}
-                      </div>
-                    </div>
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Rounds Log */}
-          {activeBattle.rounds.length > 0 && (
-            <div className="space-y-2 border-t border-white/10 pt-4">
-              {activeBattle.rounds.map((r) => (
-                <div
-                  key={r.round}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-black/35 px-4 py-2.5 text-xs"
-                >
-                  <span className="font-bold text-slate-300">
-                    Rodada {r.round} ({r.attribute})
-                  </span>
-                  <span className="text-white">
-                    {r.challengerCard.name} ({r.challengerValue}) vs{' '}
-                    {r.opponentCard.name} ({r.opponentValue})
-                  </span>
-                  <span
-                    className={`font-bold ${
-                      r.winnerSide === 'challenger'
-                        ? 'text-emerald-300'
-                        : r.winnerSide === 'opponent'
-                        ? 'text-rose-300'
-                        : 'text-amber-300'
-                    }`}
-                  >
-                    {r.winnerSide === 'challenger'
-                      ? 'Vitória'
-                      : r.winnerSide === 'opponent'
-                      ? 'Derrota'
-                      : 'Empate'}
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
+        <DuelArena key={activeBattle.id} id={activeBattle.id} initial={activeBattle.rounds}
+          onExit={() => { setActiveBattle(null); void loadData(); }} />
       )}
 
       {/* New Battle Setup */}
@@ -476,9 +299,14 @@ export default function BattlesPage() {
             </div>
           </div>
 
+          <button type="button" disabled={!selectedIds.length} onClick={() => void saveDefense()}
+            className="cv-btn-dark mr-3 px-4 py-3 text-sm disabled:opacity-50">
+            Salvar como time de defesa
+          </button>
+
           <button
             type="button"
-            disabled={busy || selectedIds.length === 0}
+            disabled={busy || selectedIds.length === 0 || (mode === 'pvp' && !opponentId)}
             onClick={() => void handleStartBattle()}
             className="cv-btn-primary px-6 py-3 text-sm disabled:opacity-50"
           >
@@ -487,7 +315,7 @@ export default function BattlesPage() {
             ) : (
               <Swords className="h-4 w-4" />
             )}
-            {mode === 'bot' ? 'Iniciar Batalha contra Bot' : 'Enviar Desafio PvP'}
+            {mode === 'bot' ? 'Iniciar Batalha contra Bot' : 'Atacar time do amigo'}
           </button>
         </section>
       )}
@@ -498,9 +326,7 @@ export default function BattlesPage() {
           Histórico &amp; Desafios ({battles.length})
         </h2>
         {battles.map((b) => {
-          const canAccept =
-            b.status === 'pending_accept' && b.opponent_id === currentUserId;
-          const canResume = b.status === 'active';
+          const canResume = b.status === 'active' && b.rounds?.v === 2 && b.challenger_id === currentUserId;
           return (
             <div
               key={b.id}
@@ -514,15 +340,6 @@ export default function BattlesPage() {
                 <strong className="text-white">{b.status}</strong>
               </div>
               <div className="flex gap-2">
-                {canAccept && (
-                  <button
-                    type="button"
-                    onClick={() => void handleAcceptPvp(b.id)}
-                    className="cv-btn-primary px-3 py-1.5 text-xs"
-                  >
-                    Aceitar Desafio
-                  </button>
-                )}
                 {canResume && (
                   <button
                     type="button"
