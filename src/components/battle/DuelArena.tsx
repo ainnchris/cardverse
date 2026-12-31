@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { RARITY_THEMES } from '@/lib/rarity';
 import { playDuelSound as sfx } from '@/lib/sound';
-import { CHARGE, damage, front, ready, type Action, type Duel, type Ev, type Side, type Unit } from '@/lib/duel';
+import { CHARGE, damage, ready, type Action, type Duel, type Ev, type Side, type Unit } from '@/lib/duel';
 
 const CSS = `
 @keyframes dShake{20%,60%{transform:translateX(-9px) rotate(-1deg)}40%,80%{transform:translateX(9px) rotate(1deg)}}
@@ -27,6 +27,7 @@ export function DuelArena({ id, initial, onExit }: { id: string; initial: Duel; 
   const busy = useRef(false);
   const [locked, setLocked] = useState(false);
   const [sel, setSel] = useState<number | null>(null);
+  const [help, setHelp] = useState(false);
   const [hitting, setHitting] = useState(false);
   const arena = useRef<HTMLElement>(null);
   const [lunge, setLunge] = useState({ x: 0, y: 0 });
@@ -81,8 +82,12 @@ export function DuelArena({ id, initial, onExit }: { id: string; initial: Duel; 
 
   /** O que acontece se a carta `i` for usada em `alvo`. */
   function actionFor(i: number, side?: string, n?: number): Action | null {
-    if (side === 'foe' && n === front(d.foe)) return { a: i };
-    if (side === 'me' && n !== undefined && n !== i && ready(d.me[n])) return { a: i, b: n };
+    if (side === 'foe' && n !== undefined && d.foe[n].hp > 0) return { a: i, t: n };
+    if (side === 'me' && n !== undefined && n !== i && ready(d.me[n])) {
+      // dupla: acerta a carta rival com menos vida
+      const t = d.foe.map((u, k) => k).filter((k) => d.foe[k].hp > 0).sort((x, y) => d.foe[x].hp - d.foe[y].hp)[0];
+      return { a: i, b: n, t };
+    }
     return null;
   }
 
@@ -111,7 +116,6 @@ export function DuelArena({ id, initial, onExit }: { id: string; initial: Duel; 
     const color = RARITY_THEMES[u.rarity].accentHex;
     const attacking = fx?.side === side && fx.from.includes(i);
     const hit = fx && fx.side !== side && fx.to === i;
-    const isFront = i === front(d[side]);
     const glow = side === 'me' && u.charge >= CHARGE && ready(u);
     return (
       <div key={i} data-u={`${side}-${i}`}
@@ -125,22 +129,19 @@ export function DuelArena({ id, initial, onExit }: { id: string; initial: Duel; 
         style={{ zIndex: attacking ? 20 : undefined, transform: attacking
           ? (fx.from[0] === i ? `translate(${lunge.x}px, ${lunge.y}px) scale(1.15)` : 'scale(1.15)')
           : sel === i && side === 'me' ? 'translateY(-18px) scale(1.08)'
-          : isFront ? `translateY(${side === 'me' ? -12 : 12}px)` : undefined }}>
+          : undefined }}>
         <div className={`relative aspect-[3/4] overflow-hidden rounded-xl border-2 ${glow ? 'animate-pulse' : ''}`}
           style={{ borderColor: color, boxShadow: glow ? `0 0 34px 6px ${color}` : `0 0 12px ${color}66`,
             animation: u.hp <= 0 ? 'dBreak .7s forwards' : hit && hitting && fx.dmg ? 'dShake .45s' : undefined,
             outline: sel !== null && actionFor(sel, side, i) ? `4px solid ${side === 'foe' ? '#fb7185' : '#34d399'}` : sel === i && side === 'me' ? '4px solid #22d3ee' : undefined }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={u.imageUrl} alt={u.name} draggable={false} className={`h-full w-full object-cover ${u.rest ? 'grayscale' : ''}`} />
-          {side === 'foe' && !isFront && u.hp > 0 && (
-            <span className="absolute inset-0 flex items-center justify-center bg-black/55 text-3xl">🔒</span>
-          )}
           {/* rachaduras aumentam conforme a vida cai */}
           <svg viewBox="0 0 30 40" className="absolute inset-0 stroke-white" fill="none" strokeWidth=".35" style={{ opacity: 1 - u.hp / u.max }}>
             <path d="M15 18 8 9 9 0M15 18 26 12 30 4M15 18 19 29 16 40M15 18 4 25 0 34M19 29 30 33" />
           </svg>
           <span className="absolute left-1 top-1 rounded bg-black/80 px-1.5 text-[10px] font-bold text-white">
-            {u.rest ? '💤 Descansa' : glow ? '⚡ Especial' : isFront ? '🛡 Frente' : u.name}
+            {u.rest ? '💤 Descansa' : glow ? '⚡ Especial' : u.name}
           </span>
         </div>
         <div className="mt-1 h-2 overflow-hidden rounded bg-white/10">
@@ -172,17 +173,35 @@ export function DuelArena({ id, initial, onExit }: { id: string; initial: Duel; 
   let preview = '';
   if (drag) {
     const [side, n] = document.elementFromPoint(drag.x, drag.y)?.closest<HTMLElement>('[data-u]')?.dataset.u?.split('-') ?? [];
-    if (side === 'foe') preview = Number(n) === front(d.foe) ? `-${damage(d.me, { a: drag.i })}` : 'Protegida';
+    if (side === 'foe' && d.foe[Number(n)].hp > 0) preview = `-${damage(d.me, { a: drag.i })}`;
     else if (side === 'me' && Number(n) !== drag.i && ready(d.me[Number(n)])) preview = `Dupla -${damage(d.me, { a: drag.i, b: Number(n) })}`;
   }
 
   return (
-    <section ref={arena} className="fixed inset-0 z-[100] flex h-dvh touch-none select-none flex-col justify-between overflow-hidden p-3"
+    <section ref={arena} className="fixed inset-0 z-[100] flex h-dvh touch-none select-none flex-col justify-between overflow-hidden p-3 lg:px-80"
       style={{ background: 'radial-gradient(ellipse at 50% 0%, #7f1d3a 0%, transparent 55%), radial-gradient(ellipse at 50% 100%, #0e5a73 0%, transparent 55%), #070914',
         animation: hitting && fx?.dmg ? 'dQuake .45s' : undefined }}
       onPointerMove={(e) => drag && setDrag({ ...drag, x: e.clientX, y: e.clientY })}
       onPointerUp={drop} onPointerLeave={() => setDrag(null)} onContextMenu={(e) => e.preventDefault()}>
       <style>{CSS}</style>
+      <button type="button" onClick={() => setHelp(!help)} className="absolute left-3 top-3 z-30 rounded-lg bg-black/60 px-3 py-1 text-xs font-bold text-white lg:hidden">? Ajuda</button>
+      <aside className={`${help ? 'block' : 'hidden'} absolute left-3 top-14 z-30 w-72 rounded-2xl border border-cyan-300/30 bg-[#0b1022]/95 p-4 text-left shadow-2xl lg:left-5 lg:top-1/2 lg:block lg:-translate-y-1/2`}>
+        <h3 className="font-display mb-3 text-lg font-bold text-cyan-200">Como jogar</h3>
+        {[['1', 'Toque em uma carta sua'], ['2', 'Toque na carta rival que quer atacar'], ['3', 'Quebre as 3 cartas para vencer']].map(([n, t]) => (
+          <p key={n} className="mb-2 flex items-center gap-3 text-sm text-slate-100">
+            <b className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-cyan-400 text-black">{n}</b>{t}
+          </p>
+        ))}
+        <div className="mt-3 space-y-1 border-t border-white/10 pt-3 text-xs text-slate-300">
+          <p>⚔ Ataque: dano que causa</p>
+          <p>❤ Vida: quando zera, a carta quebra</p>
+          <p>👟 Velocidade: se for maior, pode desviar</p>
+        </div>
+        <div className="mt-3 space-y-2 border-t border-white/10 pt-3 text-xs text-slate-300">
+          <p><b className="text-emerald-300">Golpe em dupla:</b> escolha uma carta sua e toque em outra sua. Bate forte na rival com menos vida, mas as duas descansam um turno.</p>
+          <p><b className="text-amber-300">Especial:</b> quando a carta brilhar, escolha-a e toque no botão. Acerta a rival com menos vida.</p>
+        </div>
+      </aside>
       <button type="button" onClick={onExit} className="absolute right-3 top-3 z-30 rounded-lg bg-black/60 px-3 py-1 text-xs font-bold text-white">Sair ✕</button>
       <div className={`mx-16 flex h-14 shrink-0 items-center justify-center rounded-xl px-3 text-center text-sm font-bold ${locked ? 'bg-rose-500/20 text-rose-200' : 'bg-cyan-500/20 text-cyan-100'}`}>
         {d.winner ? 'Fim da batalha'
@@ -190,13 +209,12 @@ export function DuelArena({ id, initial, onExit }: { id: string; initial: Duel; 
           : sel === null ? '🟢 Sua vez! 1. Toque em uma das suas cartas'
           : '2. Toque em ATACAR (vermelho) ou DUPLA (verde)'}
       </div>
-      <p className="text-center text-[11px] text-slate-400">⚔ ataque · ❤ vida · 👟 velocidade (chance de desviar) · só a carta da 🛡 frente pode ser atingida</p>
       <div className="flex justify-center gap-[3%]">{d.foe.map((u, i) => card(u, 'foe', i))}</div>
       <div className="font-display flex h-20 shrink-0 items-center justify-center gap-2 text-center text-sm font-bold text-white">
         {error || (d.winner && !locked ? <span className="text-3xl">{d.winner === 'me' ? '🏆 VITÓRIA!' : '💀 DERROTA'}</span>
           : sel === null && !fx ? <span className="text-4xl font-black italic text-white/25">VS</span> : null)}
         {sel !== null && d.me[sel].charge >= CHARGE && (
-          <button type="button" onClick={() => void play({ a: sel, special: true })}
+          <button type="button" onClick={() => void play({ a: sel, t: d.foe.map((_, k) => k).filter((k) => d.foe[k].hp > 0).sort((x, y) => d.foe[x].hp - d.foe[y].hp)[0], special: true })}
             className="cv-btn-primary animate-pulse px-6 py-3 text-base">⚡ Soltar especial -{damage(d.me, { a: sel, special: true })}</button>
         )}
         {d.winner && !locked && <button type="button" onClick={onExit} className="cv-btn-primary ml-3 px-4 py-2 text-xs">Nova batalha</button>}
