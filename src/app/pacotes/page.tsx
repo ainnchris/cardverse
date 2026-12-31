@@ -1,5 +1,6 @@
 'use client';
 
+import { CardBack } from '@/components/cards/CardBack';
 import { PackTear } from '@/components/packs/PackTear';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
@@ -546,16 +547,8 @@ export default function PacksPage() {
               <div className="relative flex items-center justify-center">
                 <div className="pointer-events-none absolute h-80 w-80 animate-ping rounded-full border border-cyan-400/25" />
                 <div className="pointer-events-none absolute h-72 w-72 rounded-full bg-cyan-500/15 blur-3xl" />
-                <div
-                  className="relative flex aspect-[5/7] w-56 flex-col items-center justify-center rounded-2xl border-2 border-white/25 border-b-[6px] border-b-neutral-900 bg-[#050507] p-6 shadow-2xl shadow-cyan-500/25"
-                  style={{
-                    transform: `perspective(1000px) rotateY(${rouletteIdx * 45}deg)`,
-                    transition: 'transform 160ms ease-out',
-                  }}
-                >
-                  <span className="font-display text-2xl font-bold tracking-wider text-white">
-                    Card Verse
-                  </span>
+                <div className="relative aspect-[5/7] w-56" style={{ transform: `perspective(1000px) rotateY(${rouletteIdx % 2 ? 24 : -24}deg)`, transition: 'transform 160ms ease-out' }}>
+                  <CardBack />
                 </div>
               </div>
 
@@ -575,9 +568,9 @@ export default function PacksPage() {
               </div>
             </div>
           ) : (
-            <div className="relative flex max-h-[94vh] w-full max-w-4xl flex-col items-center overflow-y-auto py-4 text-center">
+            <div className="relative flex max-h-[94vh] w-full max-w-4xl flex-col items-center overflow-y-auto overflow-x-hidden py-4 text-center [scrollbar-width:none]">
               {/* Expanding Rank-Up Shockwave Ring */}
-              <div className="cv-rankup-ring pointer-events-none absolute top-1/2 h-64 w-64 -translate-y-1/2 rounded-full border-4 border-amber-300/70" />
+              <div className="cv-rankup-ring pointer-events-none fixed top-1/2 h-64 w-64 -translate-y-1/2 rounded-full border-4 border-amber-300/70" />
 
               <div className="mb-5 space-y-1">
                 <div className="font-display inline-flex items-center gap-2 rounded-full border border-cyan-400/50 bg-cyan-950/60 px-4 py-1 text-xs font-extrabold uppercase tracking-[0.25em] text-cyan-200">

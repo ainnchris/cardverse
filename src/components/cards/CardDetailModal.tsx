@@ -11,6 +11,7 @@ import {
   X,
   Zap,
 } from 'lucide-react';
+import { CardBack } from '@/components/cards/CardBack';
 import { HoloCard } from '@/components/cards/HoloCard';
 import { EDITION_LABELS, RARITY_THEMES } from '@/lib/rarity';
 import type { CardDefinition, CardInstance } from '@/types/card';
@@ -152,16 +153,8 @@ export function CardDetailModal({
                 </div>
 
                 {/* Back Face (Black background + White "Card Verse" text) */}
-                <div
-                  className="absolute inset-0 flex flex-col items-center justify-center rounded-2xl border-2 border-white/20 border-b-[6px] border-b-neutral-900 bg-[#050507] p-6 shadow-2xl"
-                  style={{
-                    backfaceVisibility: 'hidden',
-                    transform: 'rotateY(180deg)',
-                  }}
-                >
-                  <span className="font-display text-3xl font-bold tracking-wider text-white">
-                    Card Verse
-                  </span>
+                <div className="absolute inset-0" style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}>
+                  <CardBack />
                 </div>
               </div>
             </div>

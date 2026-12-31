@@ -14,6 +14,7 @@ import {
   Swords,
   Trophy,
 } from 'lucide-react';
+import { HeroBackdrop } from '@/components/layout/HeroBackdrop';
 import { HoloCard } from '@/components/cards/HoloCard';
 import { getCurrentAuthContext } from '@/lib/server/auth';
 import { LOCAL_DEV_PLAYER_ID } from '@/lib/server/db';
@@ -132,15 +133,8 @@ export default async function HomePage() {
   return (
     <div className="mx-auto max-w-7xl space-y-12 px-4 py-8 sm:px-6 lg:px-8">
       {/* Clean Tactical Gamer Hero */}
-      <section className="cv-panel relative overflow-hidden p-5 sm:p-7">
-        <div
-          className="pointer-events-none absolute inset-0 opacity-15"
-          style={{
-            backgroundImage:
-              'linear-gradient(to right, rgba(34,211,238,0.16) 1px, transparent 1px), linear-gradient(to bottom, rgba(34,211,238,0.12) 1px, transparent 1px)',
-            backgroundSize: '40px 40px',
-          }}
-        />
+      <section className="relative py-8 sm:py-14">
+        <HeroBackdrop images={showcaseCards.map((c) => c.imageUrl)} />
 
         <div className="relative grid items-center gap-10 lg:grid-cols-[1.1fr_1fr]">
           <div className="space-y-6">

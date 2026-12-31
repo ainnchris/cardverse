@@ -90,7 +90,7 @@ export function HoloCard({
           }
         }}
         onTouchEnd={resetPointerVars}
-        className={`cv-card-3d group relative aspect-[5/7] overflow-hidden rounded-2xl border-2 border-b-[6px] bg-[#0b0e18] p-2 shadow-2xl transition-colors ${
+        className={`cv-card-3d group relative aspect-[5/7] overflow-hidden rounded-2xl border-2 border-b-[6px] bg-slate-100 p-2 shadow-2xl transition-colors ${
           owned
             ? isPrestige
               ? 'border-amber-300 shadow-amber-400/50'
@@ -106,7 +106,7 @@ export function HoloCard({
         )}
 
         {/* Full-Art Inner Frame */}
-        <div className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-xl border border-white/15 bg-slate-950">
+        <div className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-lg border-2 bg-slate-950" style={{ borderColor: theme.accentHex }}>
           {/* Full-Bleed Artwork */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -135,6 +135,10 @@ export function HoloCard({
               </span>
             </div>
           )}
+
+          <div className="pointer-events-none absolute -left-10 -top-10 h-24 w-24 rounded-full opacity-90" style={{ background: theme.accentHex }} />
+          <span className="pointer-events-none absolute left-2 top-2 z-10 text-2xl font-black text-white drop-shadow">⬡</span>
+          <span className="font-display pointer-events-none absolute left-1 top-1/2 z-10 -translate-y-1/2 text-[9px] font-black uppercase tracking-[0.4em] text-white/70 [writing-mode:vertical-rl]">Card Verse</span>
 
           {/* Overlaid Top Header (no #number) */}
           <div className="relative z-10 flex items-center justify-between gap-1.5 px-2.5 pt-2.5">
@@ -174,7 +178,7 @@ export function HoloCard({
                   {EDITION_LABELS[card.edition]}
                 </span>
               )}
-              <h3 className="font-display truncate text-[15px] font-bold tracking-wide text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)]">
+              <h3 className="font-display -mx-4 -skew-y-2 truncate border-y-2 border-white px-4 py-1 text-center text-[15px] font-black uppercase tracking-wide text-white [text-shadow:0_2px_3px_rgba(0,0,0,.8)]" style={{ background: theme.accentHex }}>
                 {owned ? card.name : 'Carta Bloqueada'}
               </h3>
               <p className="mt-0.5 line-clamp-2 text-[11px] font-semibold leading-snug text-slate-200/90 drop-shadow-[0_1px_3px_rgba(0,0,0,0.95)]">
