@@ -134,6 +134,7 @@ export default async function HomePage() {
     <div className="mx-auto max-w-7xl space-y-12 px-4 py-8 sm:px-6 lg:px-8">
       {/* Clean Tactical Gamer Hero */}
       <section className="relative py-8 sm:py-14">
+        <style>{'@keyframes cvFloat{50%{transform:translateY(-12px)}}'}</style>
         <HeroBackdrop images={showcaseCards.map((c) => c.imageUrl)} />
 
         <div className="relative grid items-center gap-10 lg:grid-cols-[1.1fr_1fr]">
@@ -211,9 +212,9 @@ export default async function HomePage() {
             <div className="cv-float relative flex items-center justify-center">
               {showcaseCards.map((card, index) => {
                 const fanTransforms = [
-                  '-rotate-6 -translate-x-4 translate-y-2 z-10 hover:z-30 hover:rotate-0 hover:-translate-y-2',
-                  'z-20 -translate-y-2 hover:z-30 hover:-translate-y-4',
-                  'rotate-6 translate-x-4 translate-y-2 z-10 hover:z-30 hover:rotate-0 hover:-translate-y-2',
+                  '-rotate-12 translate-y-6 -mr-1 z-10',
+                  'z-20 scale-105',
+                  'rotate-12 translate-y-6 -ml-1 z-10',
                 ];
                 return (
                   <div
@@ -222,7 +223,9 @@ export default async function HomePage() {
                       fanTransforms[index] ?? ''
                     } ${index !== 1 ? 'hidden sm:block' : ''}`}
                   >
-                    <HoloCard card={card} owned size="sm" />
+                    <div style={{ animation: `cvFloat 5s ease-in-out ${index * 0.6}s infinite` }}>
+                      <HoloCard card={card} owned size="sm" />
+                    </div>
                   </div>
                 );
               })}

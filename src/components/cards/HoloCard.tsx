@@ -90,7 +90,7 @@ export function HoloCard({
           }
         }}
         onTouchEnd={resetPointerVars}
-        className={`cv-card-3d group relative aspect-[5/7] overflow-hidden rounded-2xl border-2 border-b-[6px] bg-slate-100 p-2 shadow-2xl transition-colors ${
+        className={`cv-card-3d group relative aspect-[5/7] overflow-hidden rounded-2xl border bg-[#0b0e18] p-[3px] shadow-2xl transition-colors ${
           owned
             ? isPrestige
               ? 'border-amber-300 shadow-amber-400/50'
@@ -106,7 +106,7 @@ export function HoloCard({
         )}
 
         {/* Full-Art Inner Frame */}
-        <div className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-lg border-2 bg-slate-950" style={{ borderColor: theme.accentHex }}>
+        <div className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-xl border bg-slate-950" style={{ borderColor: theme.accentHex }}>
           {/* Full-Bleed Artwork */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -136,7 +136,14 @@ export function HoloCard({
             </div>
           )}
 
-          <span className="font-display pointer-events-none absolute left-1 top-1/2 z-10 -translate-y-1/2 text-[9px] font-black uppercase tracking-[0.4em] text-white/70 [writing-mode:vertical-rl]">Card Verse</span>
+          {/* filete interno e cantoneiras na cor da raridade */}
+          <div className="pointer-events-none absolute inset-1 z-20 rounded-lg border border-white/20" />
+          {['left-1 top-1 border-l-2 border-t-2 rounded-tl-lg', 'right-1 top-1 border-r-2 border-t-2 rounded-tr-lg', 'left-1 bottom-1 border-l-2 border-b-2 rounded-bl-lg', 'right-1 bottom-1 border-r-2 border-b-2 rounded-br-lg'].map((pos) => (
+            <span key={pos} className={`pointer-events-none absolute z-20 h-5 w-5 ${pos}`} style={{ borderColor: theme.accentHex, filter: `drop-shadow(0 0 4px ${theme.accentHex})` }} />
+          ))}
+          {['top-0', 'bottom-0'].map((pos) => (
+            <span key={pos} className={`pointer-events-none absolute left-1/2 z-20 h-2 w-2 -translate-x-1/2 rotate-45 ${pos === 'top-0' ? 'top-0' : 'bottom-0'}`} style={{ background: theme.accentHex }} />
+          ))}
 
           {/* Overlaid Top Header (no #number) */}
           <div className="relative z-10 flex items-center justify-between gap-1.5 px-2.5 pt-2.5">
@@ -176,11 +183,11 @@ export function HoloCard({
                   {EDITION_LABELS[card.edition]}
                 </span>
               )}
-              <h3 className="font-display truncate text-center text-[15px] font-black uppercase tracking-wider text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)]">
+              <h3 className={`font-display line-clamp-2 text-balance text-center font-black uppercase leading-tight ${size === 'sm' ? 'text-xs' : 'text-[15px] tracking-wide'} text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)]`}>
                 {owned ? card.name : 'Carta Bloqueada'}
               </h3>
               <div className="mx-auto my-1 h-0.5 w-3/4" style={{ background: `linear-gradient(90deg, transparent, ${theme.accentHex}, transparent)` }} />
-              <p className="line-clamp-2 text-center text-[11px] font-semibold leading-snug text-slate-200/90 drop-shadow-[0_1px_3px_rgba(0,0,0,0.95)]">
+              <p className={`${size === 'sm' ? 'hidden' : 'line-clamp-2'} text-center text-[11px] font-semibold leading-snug text-slate-200/90 drop-shadow-[0_1px_3px_rgba(0,0,0,0.95)]`}>
                 {owned
                   ? card.description
                   : 'Abra pacotes ou realize trocas para revelar esta carta.'}
