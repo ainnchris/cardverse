@@ -80,7 +80,7 @@ export default function BattlesPage() {
       if (battlesRes.ok) {
         const bData = await battlesRes.json();
         setCurrentUserId(bData.currentUserId ?? null);
-        setBattles(bData.battles ?? []);
+        setBattles(((list: BattleRecord[]) => list.filter((b) => b.status === 'finished' || b.rounds?.v === 2))(bData.battles ?? []));
       }
 
       if (playersRes.ok) {

@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
-  ArrowLeftRight,
   BookOpen,
   CalendarClock,
   Gamepad2,
@@ -13,7 +12,6 @@ import {
   PackageOpen,
   ShoppingBag,
   SlidersHorizontal,
-  Store,
   Swords,
   Trophy,
   User,
@@ -26,9 +24,7 @@ const BASE_NAV_ITEMS = [
   { href: '/', label: 'Início', icon: Gamepad2 },
   { href: '/colecao', label: 'Coleção', icon: BookOpen },
   { href: '/pacotes', label: 'Pacotes', icon: PackageOpen },
-  { href: '/loja', label: 'Loja Diária', icon: ShoppingBag },
-  { href: '/mercado', label: 'Mercado', icon: Store },
-  { href: '/trocas', label: 'Trocas', icon: ArrowLeftRight },
+  { href: '/loja', label: 'Loja & Trocas', icon: ShoppingBag },
   { href: '/batalhas', label: 'Batalhas', icon: Swords },
   { href: '/eventos', label: 'Eventos', icon: CalendarClock },
   { href: '/ranking', label: 'Ranking', icon: Trophy },

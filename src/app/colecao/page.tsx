@@ -279,60 +279,6 @@ export default function CollectionPage() {
         </div>
       </section>
 
-      {/* Duplicate Lab: Prestige Fusion & Mass Decompose */}
-      {(fusableCards.length > 0 || excessDuplicatesCount > 0 || dupNotice) && (
-        <section className="cv-panel space-y-4 p-5">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <h2 className="font-display flex items-center gap-2 text-lg font-bold text-white">
-                <Sparkles className="h-5 w-5 text-amber-400" />
-                Laboratório de Duplicatas
-              </h2>
-              <p className="text-xs font-semibold text-slate-400">
-                Funda 3 cópias em uma carta <strong>Prestige (+15 atributos)</strong> ou recicle duplicatas excedentes em Pontos de Melhoria.
-              </p>
-            </div>
-
-            {excessDuplicatesCount > 0 && (
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  disabled={dupBusy}
-                  onClick={() => void handleMassDecompose('all')}
-                  className="cv-btn-primary px-4 py-2 text-xs"
-                >
-                  <Recycle className="h-4 w-4" />
-                  Reciclar Todas Duplicatas ({excessDuplicatesCount})
-                </button>
-              </div>
-            )}
-          </div>
-
-          {dupNotice && (
-            <div className="rounded-xl border border-cyan-400/40 bg-cyan-950/40 px-4 py-2.5 text-xs font-bold text-cyan-200">
-              {dupNotice}
-            </div>
-          )}
-
-          {fusableCards.length > 0 && (
-            <div className="flex flex-wrap gap-2.5">
-              {fusableCards.map((c) => (
-                <button
-                  key={c.id}
-                  type="button"
-                  disabled={dupBusy}
-                  onClick={() => void handleFusePrestige(c.id)}
-                  className="font-display inline-flex items-center gap-2 rounded-xl border-2 border-amber-400/50 bg-amber-950/40 px-3.5 py-2 text-xs font-bold text-amber-200 transition hover:bg-amber-900/50"
-                >
-                  <Crown className="h-4 w-4 text-amber-400" />
-                  Fundir 3x {c.name} → Prestige
-                </button>
-              ))}
-            </div>
-          )}
-        </section>
-      )}
-
       {/* Filters & Search Toolbar */}
       <section className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-white/[0.025] p-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="relative flex-1 lg:max-w-sm">
@@ -451,6 +397,63 @@ export default function CollectionPage() {
             );
           })}
         </div>
+      )}
+
+      {/* Duplicate Lab: Prestige Fusion & Mass Decompose */}
+      {(fusableCards.length > 0 || excessDuplicatesCount > 0 || dupNotice) && (
+        <details className="cv-panel p-5">
+          <summary className="font-display cursor-pointer font-bold text-amber-200">🧪 Laboratório de Duplicatas (toque para abrir)</summary>
+          <div className="mt-4 space-y-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="font-display flex items-center gap-2 text-lg font-bold text-white">
+                <Sparkles className="h-5 w-5 text-amber-400" />
+                Laboratório de Duplicatas
+              </h2>
+              <p className="text-xs font-semibold text-slate-400">
+                Funda 3 cópias em uma carta <strong>Prestige (+15 atributos)</strong> ou recicle duplicatas excedentes em Pontos de Melhoria.
+              </p>
+            </div>
+
+            {excessDuplicatesCount > 0 && (
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  disabled={dupBusy}
+                  onClick={() => void handleMassDecompose('all')}
+                  className="cv-btn-primary px-4 py-2 text-xs"
+                >
+                  <Recycle className="h-4 w-4" />
+                  Reciclar Todas Duplicatas ({excessDuplicatesCount})
+                </button>
+              </div>
+            )}
+          </div>
+
+          {dupNotice && (
+            <div className="rounded-xl border border-cyan-400/40 bg-cyan-950/40 px-4 py-2.5 text-xs font-bold text-cyan-200">
+              {dupNotice}
+            </div>
+          )}
+
+          {fusableCards.length > 0 && (
+            <div className="flex flex-wrap gap-2.5">
+              {fusableCards.map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  disabled={dupBusy}
+                  onClick={() => void handleFusePrestige(c.id)}
+                  className="font-display inline-flex items-center gap-2 rounded-xl border-2 border-amber-400/50 bg-amber-950/40 px-3.5 py-2 text-xs font-bold text-amber-200 transition hover:bg-amber-900/50"
+                >
+                  <Crown className="h-4 w-4 text-amber-400" />
+                  Fundir 3x {c.name} → Prestige
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+        </details>
       )}
 
       {/* Detail & Duplicates Modal */}

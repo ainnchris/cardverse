@@ -1,5 +1,6 @@
 'use client';
 
+import { PackTear } from '@/components/packs/PackTear';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
@@ -71,6 +72,10 @@ export default function PacksPage() {
       ? status.rarityConfigs
       : DEFAULT_RARITY_CONFIGS;
 
+  const [pending, setPending] = useState<[PackTierId, ('spins' | 'crystals')?] | null>(null);
+  const skipRef = useRef<() => void>(() => {});
+  const askOpen = (type: PackTierId, method?: 'spins' | 'crystals') => setPending([type, method]);
+
   const handleClaimDaily = async () => {
     setClaimingDaily(true);
     setDailyNotice(null);
@@ -125,7 +130,7 @@ export default function PacksPage() {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ type, paymentMethod }),
         }),
-        new Promise((resolve) => setTimeout(resolve, 3200)),
+        new Promise<void>((resolve) => { skipRef.current = resolve; setTimeout(resolve, 3200); }),
       ]);
 
       const data = await res.json();
@@ -148,6 +153,7 @@ export default function PacksPage() {
         if (!muted) playCardRevealSound(results[0].card.rarity);
       }
 
+      clearAllTimers();
       setPhase('revealed');
       await loadStatus();
     } catch {
@@ -174,6 +180,235 @@ export default function PacksPage() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
+      {/* Auth prompt if logged out */}
+      {status && !status.authenticated && (
+        <div className="cv-panel flex flex-col items-center justify-between gap-4 p-6 sm:flex-row">
+          <div>
+            <h2 className="font-display text-lg font-bold text-white">
+              Entre com Discord para resgatar seu Pacote Inicial
+            </h2>
+            <p className="text-xs font-semibold text-slate-400">
+              Suas cartas, XP e recompensas ficam salvos com segurança na sua conta.
+            </p>
+          </div>
+          <Link
+            href="/login"
+            className="font-display inline-flex items-center gap-2 rounded-xl border-2 border-indigo-300/60 border-b-4 border-b-indigo-900 bg-[#5865F2] px-5 py-3 text-sm font-bold text-white"
+          >
+            <LogIn className="h-4 w-4" />
+            Entrar com Discord
+          </Link>
+        </div>
+      )}
+
+      {errorText && (
+        <div className="rounded-2xl border-2 border-rose-500/45 bg-rose-950/50 px-5 py-3.5 text-sm font-bold text-rose-200">
+          {errorText}
+        </div>
+      )}
+
+      {dailyNotice && (
+        <div className="rounded-2xl border-2 border-emerald-400/50 bg-emerald-950/50 px-5 py-3.5 text-sm font-bold text-emerald-200">
+          {dailyNotice}
+        </div>
+      )}
+
+      {/* Daily Check-in Banner */}
+      {status?.authenticated && (
+        <section className="cv-panel flex flex-col items-start justify-between gap-4 p-6 sm:flex-row sm:items-center">
+          <div className="flex items-center gap-4">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border-2 border-amber-400/50 bg-amber-950/50 text-amber-300">
+              <CalendarCheck2 className="h-6 w-6" />
+            </div>
+            <div>
+              <h2 className="font-display text-lg font-bold text-white">
+                Recompensa Diária (Daily) • Sequência: {status.dailyStreak} dia(s)
+              </h2>
+              <p className="text-xs font-semibold text-slate-300">
+                Resgate todo dia +{DAILY_REWARD.spins} Giros Diários e +{DAILY_REWARD.crystals} Cristais para abrir pacotes ou comprar na Loja Diária!
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            disabled={!status.dailyClaimAvailable || claimingDaily}
+            onClick={() => void handleClaimDaily()}
+            className="cv-btn-primary shrink-0 px-5 py-3 text-xs disabled:opacity-45"
+          >
+            {claimingDaily ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Sparkles className="h-4 w-4" />
+            )}
+            {status.dailyClaimAvailable
+              ? `Resgatar Daily (+${DAILY_REWARD.spins} Giros, +${DAILY_REWARD.crystals} Cristais)`
+              : 'Daily de hoje já resgatado'}
+          </button>
+        </section>
+      )}
+
+      {/* Pack Selection Grid */}
+      <section className="grid gap-6 md:grid-cols-2">
+        {/* Starter Pack */}
+        <div className="cv-panel flex flex-col justify-between p-6">
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <span className="font-display inline-flex items-center gap-1.5 rounded-xl bg-emerald-400 px-3 py-1 text-xs font-extrabold uppercase text-slate-950">
+                <Gift className="h-3.5 w-3.5" />
+                Boas-Vindas
+              </span>
+              <h2 className="font-display mt-3 text-2xl font-bold text-white">
+                Pacote Inicial
+              </h2>
+              <p className="mt-1 text-sm font-semibold text-slate-300">
+                {CARDS_PER_PACK} {CARDS_PER_PACK === 1 ? 'carta' : 'cartas'} para começar sua jornada no Cardverse. Disponível uma única vez por conta.
+              </p>
+            </div>
+            <div className="flex h-20 w-16 shrink-0 items-center justify-center rounded-2xl border-2 border-emerald-300/60 border-b-4 border-b-emerald-900 bg-gradient-to-b from-emerald-500 to-teal-700 shadow-lg">
+              <Gift className="h-8 w-8 text-white" />
+            </div>
+          </div>
+
+          <div className="mt-6">
+            {status?.starterPackAvailable ? (
+              <button
+                type="button"
+                disabled={!status.authenticated || phase !== 'idle'}
+                onClick={() => askOpen('starter')}
+                className="cv-btn-primary w-full py-3.5 text-sm disabled:opacity-50"
+              >
+                <PackageOpen className="h-4 w-4" />
+                Abrir Pacote Inicial ({CARDS_PER_PACK}{' '}
+                {CARDS_PER_PACK === 1 ? 'Carta' : 'Cartas'})
+              </button>
+            ) : (
+              <div className="font-display flex items-center justify-center gap-2 rounded-2xl border-2 border-white/10 bg-black/40 py-3.5 text-sm font-bold text-slate-400">
+                <Lock className="h-4 w-4" />
+                Pacote Inicial já resgatado
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Level Progression Pack */}
+        <div className="cv-panel flex flex-col justify-between p-6">
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <span className="font-display inline-flex items-center gap-1.5 rounded-xl bg-fuchsia-500 px-3 py-1 text-xs font-extrabold uppercase text-white">
+                <Award className="h-3.5 w-3.5" />
+                A cada 3 níveis
+              </span>
+              <h2 className="font-display mt-3 text-2xl font-bold text-white">
+                Pacote de Progressão
+              </h2>
+              <p className="mt-1 text-sm font-semibold text-slate-300">
+                Ganhe XP em batalhas para subir de nível e desbloquear pacotes automáticos (Níveis 3, 6, 9... até 1500).
+              </p>
+            </div>
+            <div className="flex h-20 w-16 shrink-0 flex-col items-center justify-center rounded-2xl border-2 border-fuchsia-300/60 border-b-4 border-b-fuchsia-950 bg-gradient-to-b from-fuchsia-500 to-purple-800 shadow-lg">
+              <PackageOpen className="h-7 w-7 text-white" />
+              <span className="font-mono text-xs font-bold text-white">
+                x{status?.unopenedPacks ?? 0}
+              </span>
+            </div>
+          </div>
+
+          <div className="mt-6">
+            <button
+              type="button"
+              disabled={
+                !status?.authenticated ||
+                (status?.unopenedPacks ?? 0) <= 0 ||
+                phase !== 'idle'
+              }
+              onClick={() => askOpen('earned')}
+              className="cv-btn-magenta w-full py-3.5 text-sm disabled:cursor-not-allowed disabled:opacity-45"
+            >
+              <PackageOpen className="h-4 w-4" />
+              {(status?.unopenedPacks ?? 0) > 0
+                ? `Abrir Pacote (${status?.unopenedPacks} disponível)`
+                : 'Nenhum pacote disponível no momento'}
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* Tiered Packs (Require Level + Daily Spins or Crystals) */}
+      <section className="space-y-4">
+        <div>
+          <h2 className="font-display text-2xl font-bold text-white">
+            Pacotes por Categoria &amp; Nível
+          </h2>
+          <p className="text-xs font-semibold text-slate-400">
+            Use seus Giros Diários ou Cristais para abrir pacotes com chances melhores conforme seu nível sobe.
+          </p>
+        </div>
+
+        <div className="grid gap-6 md:grid-cols-3">
+          {(['basic', 'advanced', 'elite'] as const).map((tierKey) => {
+            const tier = PACK_TIERS[tierKey];
+            const unlocked = (status?.level ?? 1) >= tier.minLevel;
+
+            return (
+              <div
+                key={tier.id}
+                className={`cv-panel flex flex-col justify-between p-6 ${
+                  !unlocked ? 'opacity-75' : ''
+                }`}
+              >
+                <div>
+                  <div className="flex items-center justify-between">
+                    <span className="font-display rounded-xl border border-cyan-400/40 bg-cyan-950/50 px-3 py-1 text-xs font-bold text-cyan-200">
+                      Requer Nível {tier.minLevel}
+                    </span>
+                    {!unlocked && <Lock className="h-4 w-4 text-amber-400" />}
+                  </div>
+
+                  <h3 className="font-display mt-3 text-xl font-bold text-white">
+                    {tier.name}
+                  </h3>
+                  <p className="mt-1 text-xs font-semibold text-slate-300">
+                    {tier.description}
+                  </p>
+                </div>
+
+                <div className="mt-5 space-y-2">
+                  <button
+                    type="button"
+                    disabled={
+                      !status?.authenticated ||
+                      !unlocked ||
+                      (status?.dailySpins ?? 0) < tier.spinCost ||
+                      phase !== 'idle'
+                    }
+                    onClick={() => askOpen(tier.id, 'spins')}
+                    className="cv-btn-primary w-full py-2.5 text-xs disabled:opacity-45"
+                  >
+                    <PackageOpen className="h-4 w-4" />
+                    Abrir com {tier.spinCost} Giro(s)
+                  </button>
+                  <button
+                    type="button"
+                    disabled={
+                      !status?.authenticated ||
+                      !unlocked ||
+                      (status?.crystals ?? 0) < tier.crystalCost ||
+                      phase !== 'idle'
+                    }
+                    onClick={() => askOpen(tier.id, 'crystals')}
+                    className="cv-btn-dark w-full py-2 text-xs disabled:opacity-45"
+                  >
+                    <Gem className="h-3.5 w-3.5 text-fuchsia-400" />
+                    Abrir com {tier.crystalCost} Cristais
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
       {/* Player XP & Level Progress Header */}
       <section className="cv-panel p-6 sm:p-8">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
@@ -284,235 +519,15 @@ export default function PacksPage() {
         </div>
       </section>
 
-      {/* Auth prompt if logged out */}
-      {status && !status.authenticated && (
-        <div className="cv-panel flex flex-col items-center justify-between gap-4 p-6 sm:flex-row">
-          <div>
-            <h2 className="font-display text-lg font-bold text-white">
-              Entre com Discord para resgatar seu Pacote Inicial
-            </h2>
-            <p className="text-xs font-semibold text-slate-400">
-              Suas cartas, XP e recompensas ficam salvos com segurança na sua conta.
-            </p>
-          </div>
-          <Link
-            href="/login"
-            className="font-display inline-flex items-center gap-2 rounded-xl border-2 border-indigo-300/60 border-b-4 border-b-indigo-900 bg-[#5865F2] px-5 py-3 text-sm font-bold text-white"
-          >
-            <LogIn className="h-4 w-4" />
-            Entrar com Discord
-          </Link>
+      {pending && <PackTear onCancel={() => setPending(null)} onOpen={() => { setPending(null); void handleOpenPack(...pending); }} />}
+      {phase === 'spinning' && (
+        <button type="button" onClick={() => skipRef.current()} className="cv-btn-dark fixed bottom-6 right-6 z-[110] px-4 py-2 text-xs">Pular ⏭</button>
+      )}
+      {phase === 'revealed' && openedResults[0] && (
+        <div className="pointer-events-none fixed inset-0 z-[105]" style={{ background: RARITY_THEMES[openedResults[0].card.rarity].accentHex, animation: `cvFlash ${hasHighRarityPull ? 1.4 : 0.7}s ease-out forwards` }}>
+          <style>{'@keyframes cvFlash{0%{opacity:.9}100%{opacity:0;visibility:hidden}}'}</style>
         </div>
       )}
-
-      {errorText && (
-        <div className="rounded-2xl border-2 border-rose-500/45 bg-rose-950/50 px-5 py-3.5 text-sm font-bold text-rose-200">
-          {errorText}
-        </div>
-      )}
-
-      {dailyNotice && (
-        <div className="rounded-2xl border-2 border-emerald-400/50 bg-emerald-950/50 px-5 py-3.5 text-sm font-bold text-emerald-200">
-          {dailyNotice}
-        </div>
-      )}
-
-      {/* Daily Check-in Banner */}
-      {status?.authenticated && (
-        <section className="cv-panel flex flex-col items-start justify-between gap-4 p-6 sm:flex-row sm:items-center">
-          <div className="flex items-center gap-4">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border-2 border-amber-400/50 bg-amber-950/50 text-amber-300">
-              <CalendarCheck2 className="h-6 w-6" />
-            </div>
-            <div>
-              <h2 className="font-display text-lg font-bold text-white">
-                Recompensa Diária (Daily) • Sequência: {status.dailyStreak} dia(s)
-              </h2>
-              <p className="text-xs font-semibold text-slate-300">
-                Resgate todo dia +{DAILY_REWARD.spins} Giros Diários e +{DAILY_REWARD.crystals} Cristais para abrir pacotes ou comprar na Loja Diária!
-              </p>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            disabled={!status.dailyClaimAvailable || claimingDaily}
-            onClick={() => void handleClaimDaily()}
-            className="cv-btn-primary shrink-0 px-5 py-3 text-xs disabled:opacity-45"
-          >
-            {claimingDaily ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <Sparkles className="h-4 w-4" />
-            )}
-            {status.dailyClaimAvailable
-              ? `Resgatar Daily (+${DAILY_REWARD.spins} Giros, +${DAILY_REWARD.crystals} Cristais)`
-              : 'Daily de hoje já resgatado'}
-          </button>
-        </section>
-      )}
-
-      {/* Pack Selection Grid */}
-      <section className="grid gap-6 md:grid-cols-2">
-        {/* Starter Pack */}
-        <div className="cv-panel flex flex-col justify-between p-6">
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <span className="font-display inline-flex items-center gap-1.5 rounded-xl bg-emerald-400 px-3 py-1 text-xs font-extrabold uppercase text-slate-950">
-                <Gift className="h-3.5 w-3.5" />
-                Boas-Vindas
-              </span>
-              <h2 className="font-display mt-3 text-2xl font-bold text-white">
-                Pacote Inicial
-              </h2>
-              <p className="mt-1 text-sm font-semibold text-slate-300">
-                {CARDS_PER_PACK} {CARDS_PER_PACK === 1 ? 'carta' : 'cartas'} para começar sua jornada no Cardverse. Disponível uma única vez por conta.
-              </p>
-            </div>
-            <div className="flex h-20 w-16 shrink-0 items-center justify-center rounded-2xl border-2 border-emerald-300/60 border-b-4 border-b-emerald-900 bg-gradient-to-b from-emerald-500 to-teal-700 shadow-lg">
-              <Gift className="h-8 w-8 text-white" />
-            </div>
-          </div>
-
-          <div className="mt-6">
-            {status?.starterPackAvailable ? (
-              <button
-                type="button"
-                disabled={!status.authenticated || phase !== 'idle'}
-                onClick={() => handleOpenPack('starter')}
-                className="cv-btn-primary w-full py-3.5 text-sm disabled:opacity-50"
-              >
-                <PackageOpen className="h-4 w-4" />
-                Abrir Pacote Inicial ({CARDS_PER_PACK}{' '}
-                {CARDS_PER_PACK === 1 ? 'Carta' : 'Cartas'})
-              </button>
-            ) : (
-              <div className="font-display flex items-center justify-center gap-2 rounded-2xl border-2 border-white/10 bg-black/40 py-3.5 text-sm font-bold text-slate-400">
-                <Lock className="h-4 w-4" />
-                Pacote Inicial já resgatado
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Level Progression Pack */}
-        <div className="cv-panel flex flex-col justify-between p-6">
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <span className="font-display inline-flex items-center gap-1.5 rounded-xl bg-fuchsia-500 px-3 py-1 text-xs font-extrabold uppercase text-white">
-                <Award className="h-3.5 w-3.5" />
-                A cada 3 níveis
-              </span>
-              <h2 className="font-display mt-3 text-2xl font-bold text-white">
-                Pacote de Progressão
-              </h2>
-              <p className="mt-1 text-sm font-semibold text-slate-300">
-                Ganhe XP em batalhas para subir de nível e desbloquear pacotes automáticos (Níveis 3, 6, 9... até 1500).
-              </p>
-            </div>
-            <div className="flex h-20 w-16 shrink-0 flex-col items-center justify-center rounded-2xl border-2 border-fuchsia-300/60 border-b-4 border-b-fuchsia-950 bg-gradient-to-b from-fuchsia-500 to-purple-800 shadow-lg">
-              <PackageOpen className="h-7 w-7 text-white" />
-              <span className="font-mono text-xs font-bold text-white">
-                x{status?.unopenedPacks ?? 0}
-              </span>
-            </div>
-          </div>
-
-          <div className="mt-6">
-            <button
-              type="button"
-              disabled={
-                !status?.authenticated ||
-                (status?.unopenedPacks ?? 0) <= 0 ||
-                phase !== 'idle'
-              }
-              onClick={() => handleOpenPack('earned')}
-              className="cv-btn-magenta w-full py-3.5 text-sm disabled:cursor-not-allowed disabled:opacity-45"
-            >
-              <PackageOpen className="h-4 w-4" />
-              {(status?.unopenedPacks ?? 0) > 0
-                ? `Abrir Pacote (${status?.unopenedPacks} disponível)`
-                : 'Nenhum pacote disponível no momento'}
-            </button>
-          </div>
-        </div>
-      </section>
-
-      {/* Tiered Packs (Require Level + Daily Spins or Crystals) */}
-      <section className="space-y-4">
-        <div>
-          <h2 className="font-display text-2xl font-bold text-white">
-            Pacotes por Categoria &amp; Nível
-          </h2>
-          <p className="text-xs font-semibold text-slate-400">
-            Use seus Giros Diários ou Cristais para abrir pacotes com chances melhores conforme seu nível sobe.
-          </p>
-        </div>
-
-        <div className="grid gap-6 md:grid-cols-3">
-          {(['basic', 'advanced', 'elite'] as const).map((tierKey) => {
-            const tier = PACK_TIERS[tierKey];
-            const unlocked = (status?.level ?? 1) >= tier.minLevel;
-
-            return (
-              <div
-                key={tier.id}
-                className={`cv-panel flex flex-col justify-between p-6 ${
-                  !unlocked ? 'opacity-75' : ''
-                }`}
-              >
-                <div>
-                  <div className="flex items-center justify-between">
-                    <span className="font-display rounded-xl border border-cyan-400/40 bg-cyan-950/50 px-3 py-1 text-xs font-bold text-cyan-200">
-                      Requer Nível {tier.minLevel}
-                    </span>
-                    {!unlocked && <Lock className="h-4 w-4 text-amber-400" />}
-                  </div>
-
-                  <h3 className="font-display mt-3 text-xl font-bold text-white">
-                    {tier.name}
-                  </h3>
-                  <p className="mt-1 text-xs font-semibold text-slate-300">
-                    {tier.description}
-                  </p>
-                </div>
-
-                <div className="mt-5 space-y-2">
-                  <button
-                    type="button"
-                    disabled={
-                      !status?.authenticated ||
-                      !unlocked ||
-                      (status?.dailySpins ?? 0) < tier.spinCost ||
-                      phase !== 'idle'
-                    }
-                    onClick={() => void handleOpenPack(tier.id, 'spins')}
-                    className="cv-btn-primary w-full py-2.5 text-xs disabled:opacity-45"
-                  >
-                    <PackageOpen className="h-4 w-4" />
-                    Abrir com {tier.spinCost} Giro(s)
-                  </button>
-                  <button
-                    type="button"
-                    disabled={
-                      !status?.authenticated ||
-                      !unlocked ||
-                      (status?.crystals ?? 0) < tier.crystalCost ||
-                      phase !== 'idle'
-                    }
-                    onClick={() => void handleOpenPack(tier.id, 'crystals')}
-                    className="cv-btn-dark w-full py-2 text-xs disabled:opacity-45"
-                  >
-                    <Gem className="h-3.5 w-3.5 text-fuchsia-400" />
-                    Abrir com {tier.crystalCost} Cristais
-                  </button>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
       {/* FULLSCREEN VALORANT RANK-UP STYLE PACK OPENING OVERLAY */}
       {phase !== 'idle' && (
         <div className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden bg-[#040711]/95 p-4 backdrop-blur-xl">

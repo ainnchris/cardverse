@@ -132,7 +132,7 @@ export default async function HomePage() {
   return (
     <div className="mx-auto max-w-7xl space-y-12 px-4 py-8 sm:px-6 lg:px-8">
       {/* Clean Tactical Gamer Hero */}
-      <section className="cv-panel relative overflow-hidden p-6 sm:p-10">
+      <section className="cv-panel relative overflow-hidden p-5 sm:p-7">
         <div
           className="pointer-events-none absolute inset-0 opacity-15"
           style={{
@@ -144,7 +144,7 @@ export default async function HomePage() {
 
         <div className="relative grid items-center gap-10 lg:grid-cols-[1.1fr_1fr]">
           <div className="space-y-6">
-            <h1 className="font-display text-4xl font-bold tracking-tight text-white drop-shadow sm:text-5xl lg:text-6xl">
+            <h1 className="font-display text-4xl font-bold tracking-tight text-white drop-shadow sm:text-4xl lg:text-5xl">
               Colecione, Evolua &amp;{' '}
               <span className="bg-gradient-to-r from-cyan-300 via-sky-300 to-amber-300 bg-clip-text text-transparent">
                 Domine o Jogo!
@@ -159,16 +159,16 @@ export default async function HomePage() {
             </p>
 
             <div className="flex flex-wrap gap-3.5">
-              <Link href="/pacotes" className="cv-btn-primary px-6 py-3.5 text-sm">
+              <Link href="/pacotes" className="cv-btn-primary px-10 py-4 text-lg">
                 <PackageOpen className="h-4 w-4" />
                 Abrir Pacotes
                 <ArrowRight className="h-4 w-4" />
               </Link>
-              <Link href="/colecao" className="cv-btn-magenta px-6 py-3.5 text-sm">
+              <Link href="/colecao" className="cv-btn-dark px-4 py-3 text-xs">
                 <BookOpen className="h-4 w-4" />
                 Meu Álbum
               </Link>
-              <Link href="/loja" className="cv-btn-dark px-5 py-3.5 text-sm">
+              <Link href="/loja" className="cv-btn-dark px-4 py-3 text-xs">
                 <ShoppingBag className="h-4 w-4 text-cyan-300" />
                 Loja Diária
               </Link>
