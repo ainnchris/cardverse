@@ -1,15 +1,20 @@
 import React from 'react';
+import { RARITY_THEMES } from '@/lib/rarity';
+import type { CardRarity } from '@/types/card';
 
-/** Verso no estilo figurinha: borda branca, faixas coloridas e selo central. */
-export function CardBack() {
+const NAMES: Record<CardRarity, string> = { common: 'Comum', rare: 'Rara', epic: 'Épica', legendary: 'Lendária', mythic: 'Mítica' };
+
+/** Verso da carta: cor e nome da raridade, animado. Mítica é RGB. */
+export function CardBack({ rarity = 'common' }: { rarity?: CardRarity }) {
+  const color = RARITY_THEMES[rarity].accentHex;
   return (
-    <div className="h-full w-full rounded-2xl bg-white p-2 shadow-2xl">
-      <div className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden rounded-xl bg-[#14206b]">
-        <div className="absolute -left-1/4 -top-10 h-1/2 w-full rotate-[-18deg] rounded-full bg-cyan-400" />
-        <div className="absolute -bottom-12 -right-1/4 h-1/2 w-full rotate-[-18deg] rounded-full bg-fuchsia-600" />
-        <div className="absolute -bottom-16 -left-10 h-40 w-40 rounded-full bg-amber-400" />
-        <div className="relative flex h-24 w-24 items-center justify-center rounded-full border-4 border-white bg-[#0b1022] text-5xl text-cyan-300 shadow-xl">⬡</div>
-        <span className="font-display relative mt-3 -skew-x-6 rounded bg-white px-4 py-1 text-xl font-black uppercase text-[#14206b]">Card Verse</span>
+    <div className={`h-full w-full rounded-2xl p-1.5 shadow-2xl ${rarity === 'mythic' ? 'cv-rgb' : ''}`} style={{ background: color, boxShadow: `0 0 35px ${color}` }}>
+      <div className="relative flex h-full w-full flex-col items-center justify-center gap-4 overflow-hidden rounded-xl bg-[#080a16]">
+        <div className="cv-rays absolute -inset-1/2" style={{ background: `repeating-conic-gradient(${color}55 0 12deg, transparent 12deg 30deg)` }} />
+        <div className="absolute inset-0" style={{ background: `radial-gradient(circle, ${color}66, #080a16 75%)` }} />
+        <div className="relative flex h-24 w-24 animate-pulse items-center justify-center rounded-full border-4 bg-[#080a16] text-5xl text-white" style={{ borderColor: color }}>⬡</div>
+        <span className="font-display relative text-2xl font-black uppercase tracking-widest text-white" style={{ textShadow: `0 0 14px ${color}, 0 2px 4px #000` }}>{NAMES[rarity]}</span>
+        <span className="relative text-[10px] font-bold uppercase tracking-[0.4em] text-white/60">Card Verse</span>
       </div>
     </div>
   );

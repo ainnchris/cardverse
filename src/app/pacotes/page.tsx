@@ -547,8 +547,12 @@ export default function PacksPage() {
               <div className="relative flex items-center justify-center">
                 <div className="pointer-events-none absolute h-80 w-80 animate-ping rounded-full border border-cyan-400/25" />
                 <div className="pointer-events-none absolute h-72 w-72 rounded-full bg-cyan-500/15 blur-3xl" />
-                <div className="relative aspect-[5/7] w-56" style={{ transform: `perspective(1000px) rotateY(${rouletteIdx % 2 ? 24 : -24}deg)`, transition: 'transform 160ms ease-out' }}>
-                  <CardBack />
+                <div className="cv-spin relative aspect-[5/7] w-56">
+                  {[0, 180].map((deg) => (
+                    <div key={deg} className="absolute inset-0" style={{ backfaceVisibility: 'hidden', transform: `rotateY(${deg}deg)` }}>
+                      <CardBack rarity={activeRouletteItem?.id} />
+                    </div>
+                  ))}
                 </div>
               </div>
 

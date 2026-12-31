@@ -11,6 +11,24 @@ import { repoGetInventory, repoListCards } from '@/lib/server/repository';
 import { isServiceRoleConfigured } from '@/lib/supabase/config';
 import { createSupabaseAdminClient } from '@/lib/supabase/server';
 
+type Bonus = { s: number; v: number; d: number };
+
+/** Bônus de melhoria/Prestige de cada cópia do jogador. */
+async function loadBonus(ownerId: string): Promise<Map<string, Bonus>> {
+  const admin = createSupabaseAdminClient();
+  if (!admin || !isServiceRoleConfigured()) return new Map();
+  const { data } = await admin
+    .from('card_instances')
+    .select('instance_id, bonus_strength, bonus_speed, bonus_defense')
+    .eq('owner_id', ownerId);
+  return new Map((data ?? []).map((r) => [r.instance_id as string,
+    { s: Number(r.bonus_strength ?? 0), v: Number(r.bonus_speed ?? 0), d: Number(r.bonus_defense ?? 0) }]));
+}
+
+function boost(c: ReturnType<typeof toBattleSnapshot>, b?: Bonus) {
+  return b ? { ...c, strength: c.strength + b.s, speed: c.speed + b.v, defense: c.defense + b.d, bonus: b.s + b.v + b.d } : c;
+}
+
 export async function GET() {
   try {
     const auth = await getCurrentAuthContext();
@@ -110,6 +128,7 @@ export async function POST(request: Request) {
     const cardMap = new Map(catalog.cards.map((c) => [c.id, c]));
     const instMap = new Map(inv.instances.map((i) => [i.instanceId, i]));
 
+    const bonus = await loadBonus(auth.profile.id);
     const challengerDeck = selectedInstanceIds.map((instId) => {
       const inst = instMap.get(instId);
       if (!inst) {
@@ -119,7 +138,7 @@ export async function POST(request: Request) {
       if (!card) {
         throw new Error('Carta não encontrada no catálogo ativo.');
       }
-      return toBattleSnapshot(card);
+      return boost(toBattleSnapshot(card), bonus.get(instId));
     });
 
     // Pad to 3 slots if player only owns 1-2 cards during early testing
@@ -174,7 +193,12 @@ export async function POST(request: Request) {
       repoGetInventory(opponentId),
       admin.from('profiles').select('defense_team').eq('id', opponentId).maybeSingle(),
     ]);
-    const owned = new Map(theirs.instances.map((i) => [i.instanceId, cardMap.get(i.cardId)]));
+    const theirBonus = await loadBonus(opponentId);
+    const owned = new Map(theirs.instances.map((i) => {
+      const c = cardMap.get(i.cardId);
+      const b = theirBonus.get(i.instanceId);
+      return [i.instanceId, c && { ...c, stats: { strength: c.stats.strength + (b?.s ?? 0), speed: c.stats.speed + (b?.v ?? 0), defense: c.stats.defense + (b?.d ?? 0) } }];
+    }));
     const power = (c: CardDefinition) => c.stats.strength + c.stats.speed + c.stats.defense;
     const chosen = ((saved.data?.defense_team ?? []) as string[]).flatMap((i) => owned.get(i) ?? []);
     const best = [...owned.values()].flatMap((c) => c ?? []).sort((a, b) => power(b) - power(a));

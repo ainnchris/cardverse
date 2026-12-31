@@ -154,7 +154,7 @@ export function CardDetailModal({
 
                 {/* Back Face (Black background + White "Card Verse" text) */}
                 <div className="absolute inset-0" style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}>
-                  <CardBack />
+                  <CardBack rarity={card.rarity} />
                 </div>
               </div>
             </div>

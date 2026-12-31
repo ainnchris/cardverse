@@ -90,7 +90,7 @@ export function HoloCard({
           }
         }}
         onTouchEnd={resetPointerVars}
-        className={`cv-card-3d group relative aspect-[5/7] overflow-hidden rounded-2xl border bg-[#0b0e18] p-[3px] shadow-2xl transition-colors ${
+        className={`cv-card-3d group relative aspect-[5/7] overflow-hidden rounded-2xl border bg-[#0b0e18] p-[3px] shadow-2xl ${owned && card.rarity === 'mythic' ? 'cv-rgb-edge' : ''} transition-colors ${
           owned
             ? isPrestige
               ? 'border-amber-300 shadow-amber-400/50'
@@ -195,19 +195,13 @@ export function HoloCard({
             </div>
 
             {/* 3 Battle Attributes */}
-            <div className="grid grid-cols-3 gap-1.5">
-              <div className="font-display flex items-center justify-center gap-1 rounded-xl border border-rose-400/45 bg-black/65 py-1 text-xs font-bold text-rose-200 backdrop-blur-sm">
-                <Swords className="h-3 w-3 text-rose-400" />
-                <span>{owned ? card.stats.strength : '??'}</span>
-              </div>
-              <div className="font-display flex items-center justify-center gap-1 rounded-xl border border-cyan-400/45 bg-black/65 py-1 text-xs font-bold text-cyan-200 backdrop-blur-sm">
-                <Zap className="h-3 w-3 text-cyan-400" />
-                <span>{owned ? card.stats.speed : '??'}</span>
-              </div>
-              <div className="font-display flex items-center justify-center gap-1 rounded-xl border border-emerald-400/45 bg-black/65 py-1 text-xs font-bold text-emerald-200 backdrop-blur-sm">
-                <Shield className="h-3 w-3 text-emerald-400" />
-                <span>{owned ? card.stats.defense : '??'}</span>
-              </div>
+            <div className="mt-1.5 grid grid-cols-3 divide-x divide-white/15 border-t pt-1" style={{ borderColor: theme.accentHex }}>
+              {([[Swords, 'ATQ', card.stats.strength, 'text-rose-400'], [Zap, 'VEL', card.stats.speed, 'text-cyan-300'], [Shield, 'DEF', card.stats.defense, 'text-emerald-300']] as const).map(([Icon, label, value, color]) => (
+                <div key={label} className="flex flex-col items-center leading-none">
+                  <span className="font-display text-base font-black text-white">{owned ? value : '??'}</span>
+                  <span className={`flex items-center gap-0.5 text-[8px] font-bold tracking-widest ${color}`}><Icon className="h-2.5 w-2.5" />{label}</span>
+                </div>
+              ))}
             </div>
           </div>
 

@@ -136,6 +136,9 @@ export function DuelArena({ id, initial, onExit }: { id: string; initial: Duel; 
             outline: sel !== null && actionFor(sel, side, i) ? `4px solid ${side === 'foe' ? '#fb7185' : '#34d399'}` : sel === i && side === 'me' ? '4px solid #22d3ee' : undefined }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={u.imageUrl} alt={u.name} draggable={false} className={`h-full w-full object-cover ${u.rest ? 'grayscale' : ''}`} />
+          {!!(u as { bonus?: number }).bonus && (
+            <span className="absolute right-1 top-1 rounded bg-amber-400 px-1.5 text-[10px] font-black text-black">▲ +{(u as { bonus?: number }).bonus}</span>
+          )}
           {/* rachaduras aumentam conforme a vida cai */}
           <svg viewBox="0 0 30 40" className="absolute inset-0 stroke-white" fill="none" strokeWidth=".35" style={{ opacity: 1 - u.hp / u.max }}>
             <path d="M15 18 8 9 9 0M15 18 26 12 30 4M15 18 19 29 16 40M15 18 4 25 0 34M19 29 30 33" />

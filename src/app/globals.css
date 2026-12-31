@@ -386,3 +386,18 @@ h1, h2, h3, .font-display {
 .cv-card-reveal {
   animation: cv-card-reveal 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
+
+/* mítica RGB, raios do verso e giro da abertura */
+.cv-rgb { animation: cvHue 3s linear infinite; }
+.cv-rays { animation: cvTurn 9s linear infinite; }
+.cv-spin { transform-style: preserve-3d; animation: cvSpin .9s linear infinite; }
+@keyframes cvHue { to { filter: hue-rotate(360deg); } }
+@keyframes cvTurn { to { transform: rotate(360deg); } }
+@keyframes cvSpin { from { transform: perspective(1000px) rotateY(0); } to { transform: perspective(1000px) rotateY(360deg); } }
+/* na frente, só a borda muda de cor, sem alterar a arte */
+.cv-rgb-edge { animation: cvEdge 3s linear infinite; }
+@keyframes cvEdge {
+  0%, 100% { border-color: #f43f5e; box-shadow: 0 0 28px #f43f5e; }
+  33% { border-color: #22d3ee; box-shadow: 0 0 28px #22d3ee; }
+  66% { border-color: #a3e635; box-shadow: 0 0 28px #a3e635; }
+}

@@ -249,32 +249,15 @@ export default async function HomePage() {
           {gameModes.map((mode) => {
             const Icon = mode.icon;
             return (
-              <Link key={mode.title} href={mode.href}>
-                <div
-                  className={`group relative flex h-full flex-col justify-between rounded-2xl border-2 border-b-[6px] bg-gradient-to-b p-5 transition hover:-translate-y-1 hover:brightness-110 ${mode.accent}`}
-                >
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <div className="flex h-11 w-11 items-center justify-center rounded-2xl border-2 border-white/15 bg-black/45 shadow-inner">
-                        <Icon className="h-5 w-5" />
-                      </div>
-                      <span className="font-display rounded-xl bg-emerald-400 px-3 py-1 text-xs font-bold tracking-wide text-slate-950">
-                        {mode.status}
-                      </span>
-                    </div>
-                    <h3 className="font-display mt-4 text-lg font-bold text-white">
-                      {mode.title}
-                    </h3>
-                    <p className="mt-1.5 text-xs font-semibold leading-relaxed text-slate-300">
-                      {mode.description}
-                    </p>
-                  </div>
-
-                  <div className="font-display mt-4 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-white">
-                    Acessar
-                    <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
-                  </div>
+              <Link key={mode.title} href={mode.href} className="cv-panel group flex items-center gap-4 p-4 transition hover:-translate-y-1 hover:brightness-125">
+                <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border-2 bg-gradient-to-b ${mode.accent}`}>
+                  <Icon className="h-6 w-6" />
                 </div>
+                <div className="min-w-0 flex-1">
+                  <h3 className="font-display text-base font-bold text-white">{mode.title}</h3>
+                  <p className="line-clamp-2 text-xs text-slate-400">{mode.description}</p>
+                </div>
+                <ArrowRight className="h-4 w-4 shrink-0 text-cyan-300 transition-transform group-hover:translate-x-1" />
               </Link>
             );
           })}

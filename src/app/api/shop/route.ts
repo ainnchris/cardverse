@@ -182,7 +182,15 @@ async function getOrCreateFixedShopSlots(
 
   if (existing?.slots && Array.isArray(existing.slots)) {
     const liveCardMap = new Map(cards.map((c) => [c.id, c]));
-    return (existing.slots as DailyShopSlot[]).map((s) => {
+    const fresh = buildDailySlots(cards, shopKey, purchasedSet);
+    const stored = existing.slots as DailyShopSlot[];
+    return stored.flatMap((s) => {
+      if (s.itemType === 'card' && s.card?.id && liveCardMap.get(s.card.id)?.availability !== 'active') {
+        const sub = fresh.find((f) => f.itemType === 'card' && !stored.some((o) => o.card?.id === f.card?.id));
+        return sub ? [{ ...sub, slotIndex: s.slotIndex, purchased: purchasedSet.has(s.slotIndex) }] : [];
+      }
+      return [s];
+    }).map((s) => {
       if (s.itemType === 'card' && s.card?.id) {
         const liveCard = liveCardMap.get(s.card.id);
         if (liveCard) {
