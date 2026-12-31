@@ -136,8 +136,6 @@ export function HoloCard({
             </div>
           )}
 
-          <div className="pointer-events-none absolute -left-10 -top-10 h-24 w-24 rounded-full opacity-90" style={{ background: theme.accentHex }} />
-          <span className="pointer-events-none absolute left-2 top-2 z-10 text-2xl font-black text-white drop-shadow">⬡</span>
           <span className="font-display pointer-events-none absolute left-1 top-1/2 z-10 -translate-y-1/2 text-[9px] font-black uppercase tracking-[0.4em] text-white/70 [writing-mode:vertical-rl]">Card Verse</span>
 
           {/* Overlaid Top Header (no #number) */}
@@ -178,10 +176,11 @@ export function HoloCard({
                   {EDITION_LABELS[card.edition]}
                 </span>
               )}
-              <h3 className="font-display -mx-4 -skew-y-2 truncate border-y-2 border-white px-4 py-1 text-center text-[15px] font-black uppercase tracking-wide text-white [text-shadow:0_2px_3px_rgba(0,0,0,.8)]" style={{ background: theme.accentHex }}>
+              <h3 className="font-display truncate text-center text-[15px] font-black uppercase tracking-wider text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)]">
                 {owned ? card.name : 'Carta Bloqueada'}
               </h3>
-              <p className="mt-0.5 line-clamp-2 text-[11px] font-semibold leading-snug text-slate-200/90 drop-shadow-[0_1px_3px_rgba(0,0,0,0.95)]">
+              <div className="mx-auto my-1 h-0.5 w-3/4" style={{ background: `linear-gradient(90deg, transparent, ${theme.accentHex}, transparent)` }} />
+              <p className="line-clamp-2 text-center text-[11px] font-semibold leading-snug text-slate-200/90 drop-shadow-[0_1px_3px_rgba(0,0,0,0.95)]">
                 {owned
                   ? card.description
                   : 'Abra pacotes ou realize trocas para revelar esta carta.'}
