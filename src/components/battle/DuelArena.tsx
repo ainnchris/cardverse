@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { RARITY_THEMES } from '@/lib/rarity';
 import { startBattleMusic, playDuelSound as sfx } from '@/lib/sound';
-import { CHARGE, damage, ready, type Action, type Duel, type Ev, type Side, type Unit } from '@/lib/duel';
+import { chargeOf, damage, ready, type Action, type Duel, type Ev, type Side, type Unit } from '@/lib/duel';
 
 const CSS = `
 @keyframes dShake{20%,60%{transform:translateX(-9px) rotate(-1deg)}40%,80%{transform:translateX(9px) rotate(1deg)}}
@@ -119,7 +119,7 @@ export function DuelArena({ id, initial, onExit }: { id: string; initial: Duel; 
     const color = RARITY_THEMES[u.rarity].accentHex;
     const attacking = fx?.side === side && fx.from.includes(i);
     const hit = fx && fx.side !== side && fx.to === i;
-    const glow = side === 'me' && u.charge >= CHARGE && ready(u);
+    const glow = side === 'me' && u.charge >= chargeOf(u) && ready(u);
     return (
       <div key={i} data-u={`${side}-${i}`}
         onClick={() => { if (side === 'foe') tap(side, i); }}
@@ -140,7 +140,7 @@ export function DuelArena({ id, initial, onExit }: { id: string; initial: Duel; 
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={u.imageUrl} alt={u.name} draggable={false} className={`h-full w-full object-cover ${u.rest ? 'grayscale' : ''}`} />
           {!!(u as { bonus?: number }).bonus && (
-            <span className="absolute right-1 top-1 rounded bg-amber-400 px-1.5 text-[10px] font-black text-black">▲ +{(u as { bonus?: number }).bonus}</span>
+            <span className="absolute right-1 top-1 rounded bg-amber-400 px-1.5 text-[10px] font-black text-black">Nv {(u as { level?: number }).level} ▲{(u as { bonus?: number }).bonus}</span>
           )}
           {/* rachaduras aumentam conforme a vida cai */}
           <svg viewBox="0 0 30 40" className="absolute inset-0 stroke-white" fill="none" strokeWidth=".35" style={{ opacity: 1 - u.hp / u.max }}>
@@ -223,7 +223,7 @@ export function DuelArena({ id, initial, onExit }: { id: string; initial: Duel; 
       <div className="font-display flex h-20 shrink-0 items-center justify-center gap-2 text-center text-sm font-bold text-white">
         {error || (d.winner && !locked ? <span className="text-3xl">{d.winner === 'me' ? '🏆 VITÓRIA!' : '💀 DERROTA'}</span>
           : sel === null && !fx ? <span className="text-4xl font-black italic text-white/25">VS</span> : null)}
-        {sel !== null && d.me[sel].charge >= CHARGE && (
+        {sel !== null && d.me[sel].charge >= chargeOf(d.me[sel]) && (
           <button type="button" onClick={() => void play({ a: sel, t: d.foe.map((_, k) => k).filter((k) => d.foe[k].hp > 0).sort((x, y) => d.foe[x].hp - d.foe[y].hp)[0], special: true })}
             className="cv-btn-primary animate-pulse px-6 py-3 text-base">⚡ Soltar especial -{damage(d.me, { a: sel, special: true })}</button>
         )}

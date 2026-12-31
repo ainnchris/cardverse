@@ -243,7 +243,7 @@ export default function MarketPage() {
       }
       showFeedback(
         'success',
-        `Melhoria aplicada! Carta agora está +${data.newUpgradeLevel} (+4 no atributo).`
+        `Melhoria aplicada! Carta agora está +${data.newUpgradeLevel} (+3 em cada atributo).`
       );
       await loadMarket();
     } finally {
@@ -433,7 +433,7 @@ export default function MarketPage() {
         <form onSubmit={handleUpgrade} className="cv-panel space-y-4 p-6">
           <h2 className="font-display flex items-center gap-2 text-xl font-bold text-white">
             <ArrowUpCircle className="h-5 w-5 text-fuchsia-400" />
-            Melhorar Carta (20+ PM → +4 Atributo)
+            Melhorar Carta (até o nível 5 · +3 em tudo por nível)
           </h2>
 
           <select
@@ -484,7 +484,7 @@ export default function MarketPage() {
             className="cv-btn-magenta w-full py-3 text-sm disabled:opacity-50"
           >
             <Sparkles className="h-4 w-4" />
-            Aplicar Melhoria (+4 {upgradeAttr})
+            Aplicar Melhoria (+1 nível)
           </button>
         </form>
       </div>

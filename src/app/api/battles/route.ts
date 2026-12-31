@@ -5,13 +5,14 @@ import {
   toBattleSnapshot,
   type BotDifficulty,
 } from '@/lib/server/battles';
+import { boostedStat, MAX_LEVEL } from '@/lib/balance';
 import { newDuel } from '@/lib/duel';
 import type { CardDefinition } from '@/types/card';
 import { repoGetInventory, repoListCards } from '@/lib/server/repository';
 import { isServiceRoleConfigured } from '@/lib/supabase/config';
 import { createSupabaseAdminClient } from '@/lib/supabase/server';
 
-type Bonus = { s: number; v: number; d: number };
+type Bonus = { s: number; v: number; d: number; lv: number };
 
 /** Bônus de melhoria/Prestige de cada cópia do jogador. */
 async function loadBonus(ownerId: string): Promise<Map<string, Bonus>> {
@@ -19,14 +20,17 @@ async function loadBonus(ownerId: string): Promise<Map<string, Bonus>> {
   if (!admin || !isServiceRoleConfigured()) return new Map();
   const { data } = await admin
     .from('card_instances')
-    .select('instance_id, bonus_strength, bonus_speed, bonus_defense')
+    .select('instance_id, bonus_strength, bonus_speed, bonus_defense, upgrade_level')
     .eq('owner_id', ownerId);
   return new Map((data ?? []).map((r) => [r.instance_id as string,
-    { s: Number(r.bonus_strength ?? 0), v: Number(r.bonus_speed ?? 0), d: Number(r.bonus_defense ?? 0) }]));
+    { s: Number(r.bonus_strength ?? 0), v: Number(r.bonus_speed ?? 0), d: Number(r.bonus_defense ?? 0), lv: Math.min(MAX_LEVEL, Number(r.upgrade_level ?? 0)) }]));
 }
 
 function boost(c: ReturnType<typeof toBattleSnapshot>, b?: Bonus) {
-  return b ? { ...c, strength: c.strength + b.s, speed: c.speed + b.v, defense: c.defense + b.d, bonus: b.s + b.v + b.d } : c;
+  if (!b) return c;
+  const up = (v: number, plus: number) => boostedStat(v, c.rarity, plus);
+  const strength = up(c.strength, b.s), speed = up(c.speed, b.v), defense = up(c.defense, b.d);
+  return { ...c, strength, speed, defense, level: b.lv, bonus: strength + speed + defense - c.strength - c.speed - c.defense };
 }
 
 export async function GET() {
@@ -197,7 +201,7 @@ export async function POST(request: Request) {
     const owned = new Map(theirs.instances.map((i) => {
       const c = cardMap.get(i.cardId);
       const b = theirBonus.get(i.instanceId);
-      return [i.instanceId, c && { ...c, stats: { strength: c.stats.strength + (b?.s ?? 0), speed: c.stats.speed + (b?.v ?? 0), defense: c.stats.defense + (b?.d ?? 0) } }];
+      return [i.instanceId, c && { ...c, stats: { strength: boostedStat(c.stats.strength, c.rarity, b?.s ?? 0), speed: boostedStat(c.stats.speed, c.rarity, b?.v ?? 0), defense: boostedStat(c.stats.defense, c.rarity, b?.d ?? 0) } }];
     }));
     const power = (c: CardDefinition) => c.stats.strength + c.stats.speed + c.stats.defense;
     const chosen = ((saved.data?.defense_team ?? []) as string[]).flatMap((i) => owned.get(i) ?? []);

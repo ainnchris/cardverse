@@ -1,10 +1,10 @@
+import { MAX_LEVEL, STEP } from '@/lib/balance';
 import { NextResponse } from 'next/server';
 import { getCurrentAuthContext } from '@/lib/server/auth';
 import { isServiceRoleConfigured } from '@/lib/supabase/config';
 import { createSupabaseAdminClient } from '@/lib/supabase/server';
 
 const UPGRADE_COST_PER_LEVEL = 20;
-const STAT_BOOST_PER_UPGRADE = 4;
 
 export async function POST(request: Request) {
   try {
@@ -54,14 +54,11 @@ export async function POST(request: Request) {
     }
 
     const currentLevel = Number(inst.upgrade_level ?? 0);
-    if (currentLevel >= 20) {
-      return NextResponse.json(
-        { error: 'Esta carta já atingiu o nível máximo de melhoria (+20).' },
-        { status: 400 }
-      );
+    if (currentLevel >= MAX_LEVEL) {
+      return NextResponse.json({ error: 'Esta carta já está no nível máximo (5).' }, { status: 400 });
     }
 
-    const cost = UPGRADE_COST_PER_LEVEL + currentLevel * 5;
+    const cost = UPGRADE_COST_PER_LEVEL + currentLevel * 10;
     const points = Number(profile?.upgrade_points ?? 0);
     if (points < cost) {
       return NextResponse.json(
@@ -73,17 +70,13 @@ export async function POST(request: Request) {
     }
 
     const nextPoints = points - cost;
-    const patch: Record<string, number> = {
+    // cada nível sobe os três atributos (limitados ao teto da raridade na batalha)
+    const patch = {
       upgrade_level: currentLevel + 1,
+      bonus_strength: Number(inst.bonus_strength ?? 0) + STEP,
+      bonus_speed: Number(inst.bonus_speed ?? 0) + STEP,
+      bonus_defense: Number(inst.bonus_defense ?? 0) + STEP,
     };
-
-    if (attribute === 'strength') {
-      patch.bonus_strength = Number(inst.bonus_strength ?? 0) + STAT_BOOST_PER_UPGRADE;
-    } else if (attribute === 'speed') {
-      patch.bonus_speed = Number(inst.bonus_speed ?? 0) + STAT_BOOST_PER_UPGRADE;
-    } else {
-      patch.bonus_defense = Number(inst.bonus_defense ?? 0) + STAT_BOOST_PER_UPGRADE;
-    }
 
     await Promise.all([
       admin

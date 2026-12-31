@@ -134,6 +134,8 @@ export default function AdminPage() {
   const [selectedPlayer, setSelectedPlayer] = useState<AdminPlayer | null>(null);
   const [playerInventory, setPlayerInventory] = useState<AdminInventoryItem[]>([]);
   const [grantCardId, setGrantCardId] = useState('');
+  const [picked, setPicked] = useState<string[]>([]);
+  const [wipeId, setWipeId] = useState('');
   const [editResources, setEditResources] = useState({
     xp: 0,
     crystals: 0,
@@ -205,6 +207,7 @@ export default function AdminPage() {
   }, []);
 
   const fetchPlayerInventory = useCallback(async (playerId: string) => {
+    setPicked([]);
     const res = await fetch(`/api/admin/players?playerId=${playerId}`, {
       cache: 'no-store',
     });
@@ -437,6 +440,19 @@ export default function AdminPage() {
       showFeedback('success', `Carta concedida para ${selectedPlayer.username}!`);
       await fetchPlayerInventory(selectedPlayer.id);
     }
+  };
+
+  const bulkRemove = async (body: object, question: string) => {
+    if (!window.confirm(question)) return;
+    const res = await fetch('/api/admin/players', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    const data = await res.json();
+    window.alert(res.ok ? `${data.removed} cópia(s) removida(s).` : data.error);
+    setPicked([]);
+    if (selectedPlayer) void fetchPlayerInventory(selectedPlayer.id);
   };
 
   const handleAdminRemoveInstance = async (instanceId: string) => {
@@ -1199,6 +1215,16 @@ export default function AdminPage() {
                     Inventário de {selectedPlayer.username} ({playerInventory.length}{' '}
                     cópias)
                   </h3>
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    <button type="button" className="cv-btn-dark px-3 py-1.5"
+                      onClick={() => setPicked(picked.length === playerInventory.length ? [] : playerInventory.map((i) => i.instance_id))}>
+                      Selecionar todas
+                    </button>
+                    <button type="button" disabled={!picked.length} className="cv-btn-dark px-3 py-1.5 text-rose-300 disabled:opacity-40"
+                      onClick={() => void bulkRemove({ action: 'remove_many', instanceIds: picked }, `Remover ${picked.length} carta(s)?`)}>
+                      Remover selecionadas ({picked.length})
+                    </button>
+                  </div>
                   <div className="max-h-72 space-y-2 overflow-y-auto pr-1">
                     {playerInventory.map((item) => (
                       <div
@@ -1206,6 +1232,8 @@ export default function AdminPage() {
                         className="flex items-center justify-between rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-xs"
                       >
                         <div className="flex items-center gap-2.5">
+                          <input type="checkbox" className="h-4 w-4" checked={picked.includes(item.instance_id)}
+                            onChange={(e) => setPicked(e.target.checked ? [...picked, item.instance_id] : picked.filter((x) => x !== item.instance_id))} />
                           {item.cards && (
                             // eslint-disable-next-line @next/next/no-img-element
                             <img
@@ -1244,6 +1272,20 @@ export default function AdminPage() {
             )}
           </section>
         </div>
+      )}
+
+      {activeTab !== 'economy' && (
+        <section className="cv-panel flex flex-wrap items-center gap-3 p-4 text-sm">
+          <b className="text-rose-300">Remover carta de TODOS os jogadores:</b>
+          <select value={wipeId} onChange={(e) => setWipeId(e.target.value)} className="rounded-lg border border-white/15 bg-[#090d18] px-3 py-2 text-white">
+            <option value="">Escolha a carta...</option>
+            {cards.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+          </select>
+          <button type="button" disabled={!wipeId} className="cv-btn-dark px-4 py-2 text-rose-300 disabled:opacity-40"
+            onClick={() => void bulkRemove({ action: 'remove_card_all', cardId: wipeId }, 'Apagar essa carta do inventário de TODOS? Não dá para desfazer.')}>
+            Remover de todos
+          </button>
+        </section>
       )}
 
       {/* TAB 3: ECONOMY & AUDIT LOGS */}

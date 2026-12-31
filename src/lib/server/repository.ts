@@ -25,6 +25,8 @@ import type {
   RarityConfig,
 } from '@/types/card';
 
+import { baseStat } from '@/lib/balance';
+
 function mapRowToCard(row: Record<string, unknown>): CardDefinition {
   return {
     id: String(row.id),
@@ -35,9 +37,9 @@ function mapRowToCard(row: Record<string, unknown>): CardDefinition {
     rarity: row.rarity as CardDefinition['rarity'],
     edition: row.edition as CardDefinition['edition'],
     stats: {
-      strength: Number(row.strength),
-      speed: Number(row.speed),
-      defense: Number(row.defense),
+      strength: baseStat(Number(row.strength), row.rarity as CardDefinition['rarity']),
+      speed: baseStat(Number(row.speed), row.rarity as CardDefinition['rarity']),
+      defense: baseStat(Number(row.defense), row.rarity as CardDefinition['rarity']),
     },
     availability: row.availability as CardDefinition['availability'],
     packEligible: Boolean(row.pack_eligible),

@@ -87,6 +87,8 @@ export async function POST(request: Request) {
     const action = body.action as
       | 'grant_card'
       | 'remove_instance'
+      | 'remove_many'
+      | 'remove_card_all'
       | 'update_player';
     const admin = createSupabaseAdminClient()!;
 
@@ -128,6 +130,18 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: error.message }, { status: 400 });
       }
       return NextResponse.json({ ok: true });
+    }
+
+    if (action === 'remove_many' || action === 'remove_card_all') {
+      const ids: string[] = Array.isArray(body.instanceIds) ? body.instanceIds : [];
+      const cardId = typeof body.cardId === 'string' ? body.cardId : '';
+      if (action === 'remove_many' ? !ids.length : !cardId) {
+        return NextResponse.json({ error: 'Selecione o que remover.' }, { status: 400 });
+      }
+      const del = admin.from('card_instances').delete({ count: 'exact' });
+      const { error, count } = await (action === 'remove_many' ? del.in('instance_id', ids) : del.eq('card_id', cardId));
+      if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+      return NextResponse.json({ ok: true, removed: count ?? 0 });
     }
 
     if (action === 'update_player') {
