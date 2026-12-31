@@ -23,6 +23,7 @@ import {
   Users,
 } from 'lucide-react';
 import { HoloCard } from '@/components/cards/HoloCard';
+import { ImageCropModal } from '@/components/admin/ImageCropModal';
 import {
   DEFAULT_RARITY_CONFIGS,
   EDITION_LABELS,
@@ -119,6 +120,7 @@ export default function AdminPage() {
   const [authBlocked, setAuthBlocked] = useState(false);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [pendingCropFile, setPendingCropFile] = useState<File | null>(null);
   const [search, setSearch] = useState('');
   const [form, setForm] = useState<CardFormState>(EMPTY_FORM);
   const [feedback, setFeedback] = useState<{
@@ -270,6 +272,34 @@ export default function AdminPage() {
   const handleImageUpload = async (file: File) => {
     setUploading(true);
     try {
+      // 1. Request signed direct upload URL (bypasses Vercel's 4.5 MB limit, allows up to 10 MB)
+      const signRes = await fetch('/api/upload/signed-url', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contentType: file.type, size: file.size }),
+      });
+      const signData = await signRes.json();
+      if (!signRes.ok) {
+        showFeedback('error', signData.error ?? 'Erro ao preparar upload.');
+        return;
+      }
+
+      if (signData.mode === 'supabase' && signData.signedUrl) {
+        const putRes = await fetch(signData.signedUrl, {
+          method: 'PUT',
+          headers: { 'Content-Type': file.type },
+          body: file,
+        });
+        if (!putRes.ok) {
+          showFeedback('error', 'Falha ao enviar imagem para o Storage.');
+          return;
+        }
+        setForm((prev) => ({ ...prev, imageUrl: signData.publicUrl }));
+        showFeedback('success', 'Imagem enviada com sucesso!');
+        return;
+      }
+
+      // 2. Local fallback via /api/upload
       const body = new FormData();
       body.append('file', file);
       const res = await fetch('/api/upload', { method: 'POST', body });
@@ -680,9 +710,14 @@ export default function AdminPage() {
               </div>
 
               <div className="space-y-2">
-                <label className="block text-xs font-bold text-slate-300">
-                  Imagem da Carta
-                </label>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <label className="block text-xs font-bold text-slate-300">
+                    Imagem da Carta
+                  </label>
+                  <span className="font-mono text-[11px] font-semibold text-cyan-300">
+                    Tamanho máximo: 10 MB • PNG, JPG, WEBP ou SVG
+                  </span>
+                </div>
                 <div className="flex flex-col gap-2.5 sm:flex-row">
                   <label className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-cyan-400/35 bg-cyan-950/35 px-4 py-2.5 text-xs font-semibold text-cyan-200 hover:bg-cyan-900/45">
                     {uploading ? (
@@ -690,14 +725,20 @@ export default function AdminPage() {
                     ) : (
                       <Upload className="h-4 w-4" />
                     )}
-                    {uploading ? 'Enviando...' : 'Enviar Imagem'}
+                    {uploading ? 'Enviando...' : 'Enviar / Cortar Imagem'}
                     <input
                       type="file"
                       accept="image/png,image/jpeg,image/webp,image/svg+xml"
                       className="hidden"
                       onChange={(e) => {
                         const file = e.target.files?.[0];
-                        if (file) void handleImageUpload(file);
+                        e.target.value = '';
+                        if (!file) return;
+                        if (file.type === 'image/svg+xml') {
+                          void handleImageUpload(file);
+                        } else {
+                          setPendingCropFile(file);
+                        }
                       }}
                     />
                   </label>
@@ -1383,6 +1424,16 @@ export default function AdminPage() {
           </button>
         </div>
       )}
+
+      <ImageCropModal
+        key={pendingCropFile ? `${pendingCropFile.name}-${pendingCropFile.size}` : 'empty'}
+        file={pendingCropFile}
+        onCancel={() => setPendingCropFile(null)}
+        onConfirm={(croppedFile) => {
+          setPendingCropFile(null);
+          void handleImageUpload(croppedFile);
+        }}
+      />
     </div>
   );
 }

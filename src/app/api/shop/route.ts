@@ -181,10 +181,26 @@ async function getOrCreateFixedShopSlots(
     .maybeSingle();
 
   if (existing?.slots && Array.isArray(existing.slots)) {
-    return (existing.slots as DailyShopSlot[]).map((s) => ({
-      ...s,
-      purchased: purchasedSet.has(s.slotIndex),
-    }));
+    const liveCardMap = new Map(cards.map((c) => [c.id, c]));
+    return (existing.slots as DailyShopSlot[]).map((s) => {
+      if (s.itemType === 'card' && s.card?.id) {
+        const liveCard = liveCardMap.get(s.card.id);
+        if (liveCard) {
+          return {
+            ...s,
+            title: liveCard.name,
+            rarity: liveCard.rarity,
+            price: CARD_SHOP_PRICES[liveCard.rarity],
+            card: liveCard,
+            purchased: purchasedSet.has(s.slotIndex),
+          };
+        }
+      }
+      return {
+        ...s,
+        purchased: purchasedSet.has(s.slotIndex),
+      };
+    });
   }
 
   const generated = buildDailySlots(cards, shopKey, new Set());
