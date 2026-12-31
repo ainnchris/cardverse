@@ -145,7 +145,7 @@ export function playDuelSound(name: DuelSound): void {
     osc.type = type;
     osc.frequency.setValueAtTime(from, at);
     osc.frequency.exponentialRampToValueAtTime(to, at + length);
-    gain.gain.setValueAtTime(0.09, at);
+    gain.gain.setValueAtTime(0.3, at);
     gain.gain.exponentialRampToValueAtTime(0.001, at + length);
     osc.connect(gain);
     gain.connect(ctx.destination);

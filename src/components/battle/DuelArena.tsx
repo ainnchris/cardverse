@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { RARITY_THEMES } from '@/lib/rarity';
 import { playDuelSound as sfx } from '@/lib/sound';
 import { CHARGE, damage, front, ready, type Action, type Duel, type Ev, type Side, type Unit } from '@/lib/duel';
@@ -10,7 +10,8 @@ const CSS = `
 @keyframes dBreak{40%{transform:scale(1.15);filter:brightness(3)}100%{transform:scale(.3) rotate(25deg);filter:blur(10px);opacity:.12}}
 @keyframes dPop{from{transform:scale(.2) rotate(-12deg);opacity:0}60%{transform:scale(1.15);opacity:1}}
 @keyframes dRise{0%{transform:scale(2.2)}20%{transform:scale(1)}to{transform:translateY(-55px);opacity:0}}
-@keyframes dQuake{20%,60%{transform:translate(-8px,5px)}40%,80%{transform:translate(8px,-5px)}}
+@keyframes dQuake{20%,60%{transform:translate(-14px,9px)}40%,80%{transform:translate(14px,-9px)}}
+@keyframes dFlash{from{opacity:.55}to{opacity:0}}
 @keyframes dRing{from{transform:scale(.2);opacity:1}to{transform:scale(2.4);opacity:0}}
 @keyframes dSpark{from{transform:rotate(var(--a)) translateX(0);opacity:1}to{transform:rotate(var(--a)) translateX(90px);opacity:0}}
 @keyframes dFall{to{transform:translateY(520px) rotate(540deg);opacity:0}}
@@ -29,6 +30,8 @@ export function DuelArena({ id, initial, onExit }: { id: string; initial: Duel; 
   const [hitting, setHitting] = useState(false);
   const arena = useRef<HTMLElement>(null);
   const [lunge, setLunge] = useState({ x: 0, y: 0 });
+
+  useEffect(() => sfx('turn'), []);
 
   async function play(action: Action) {
     if (busy.current || d.winner) return;
@@ -57,12 +60,12 @@ export function DuelArena({ id, initial, onExit }: { id: string; initial: Duel; 
         await wait(e.special ? 1100 : 250);
         if (from && to) setLunge({ x: (to.x - from.x) * 0.75, y: (to.y - from.y) * 0.6 });
         sfx('attack');
-        await wait(220);
+        await wait(300);
         sfx(e.dodge ? 'dodge' : e.hp <= 0 ? 'break' : 'hit');
         setHitting(true);
         shown = { ...shown, [key]: shown[key].map((u, i) => (i === e.to ? { ...u, hp: e.hp } : u)) };
         setD(shown);
-        await wait(850);
+        await wait(1100);
         setFx(null);
         await wait(200);
       }
@@ -118,7 +121,7 @@ export function DuelArena({ id, initial, onExit }: { id: string; initial: Duel; 
           e.currentTarget.releasePointerCapture(e.pointerId);
           setDrag({ i, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, t: Date.now() });
         }}
-        className="relative w-[29%] max-w-36 touch-none select-none transition-transform duration-200"
+        className="relative w-[min(29vw,19vh)] touch-none select-none transition-transform duration-200"
         style={{ zIndex: attacking ? 20 : undefined, transform: attacking
           ? (fx.from[0] === i ? `translate(${lunge.x}px, ${lunge.y}px) scale(1.15)` : 'scale(1.15)')
           : sel === i && side === 'me' ? 'translateY(-18px) scale(1.08)'
@@ -129,6 +132,9 @@ export function DuelArena({ id, initial, onExit }: { id: string; initial: Duel; 
             outline: sel !== null && actionFor(sel, side, i) ? `4px solid ${side === 'foe' ? '#fb7185' : '#34d399'}` : sel === i && side === 'me' ? '4px solid #22d3ee' : undefined }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={u.imageUrl} alt={u.name} draggable={false} className={`h-full w-full object-cover ${u.rest ? 'grayscale' : ''}`} />
+          {side === 'foe' && !isFront && u.hp > 0 && (
+            <span className="absolute inset-0 flex items-center justify-center bg-black/55 text-3xl">🔒</span>
+          )}
           {/* rachaduras aumentam conforme a vida cai */}
           <svg viewBox="0 0 30 40" className="absolute inset-0 stroke-white" fill="none" strokeWidth=".35" style={{ opacity: 1 - u.hp / u.max }}>
             <path d="M15 18 8 9 9 0M15 18 26 12 30 4M15 18 19 29 16 40M15 18 4 25 0 34M19 29 30 33" />
@@ -171,21 +177,24 @@ export function DuelArena({ id, initial, onExit }: { id: string; initial: Duel; 
   }
 
   return (
-    <section ref={arena} className="cv-panel relative space-y-6 overflow-hidden p-4 sm:p-6"
-      style={{ animation: hitting && fx?.dmg ? 'dQuake .35s' : undefined }}
+    <section ref={arena} className="fixed inset-0 z-[100] flex h-dvh touch-none select-none flex-col justify-between overflow-hidden p-3"
+      style={{ background: 'radial-gradient(ellipse at 50% 0%, #7f1d3a 0%, transparent 55%), radial-gradient(ellipse at 50% 100%, #0e5a73 0%, transparent 55%), #070914',
+        animation: hitting && fx?.dmg ? 'dQuake .45s' : undefined }}
       onPointerMove={(e) => drag && setDrag({ ...drag, x: e.clientX, y: e.clientY })}
       onPointerUp={drop} onPointerLeave={() => setDrag(null)} onContextMenu={(e) => e.preventDefault()}>
       <style>{CSS}</style>
-      <div className={`rounded-xl px-3 py-2 text-center text-sm font-bold ${locked ? 'bg-rose-500/20 text-rose-200' : 'bg-cyan-500/20 text-cyan-100'}`}>
+      <button type="button" onClick={onExit} className="absolute right-3 top-3 z-30 rounded-lg bg-black/60 px-3 py-1 text-xs font-bold text-white">Sair ✕</button>
+      <div className={`mx-16 flex h-14 shrink-0 items-center justify-center rounded-xl px-3 text-center text-sm font-bold ${locked ? 'bg-rose-500/20 text-rose-200' : 'bg-cyan-500/20 text-cyan-100'}`}>
         {d.winner ? 'Fim da batalha'
           : locked ? (fx?.side === 'foe' ? '🔴 Vez do rival...' : '💥 Atacando!')
           : sel === null ? '🟢 Sua vez! 1. Toque em uma das suas cartas'
-          : '2. Toque no alvo vermelho para atacar, ou no verde para golpe em dupla'}
+          : '2. Toque em ATACAR (vermelho) ou DUPLA (verde)'}
       </div>
       <p className="text-center text-[11px] text-slate-400">⚔ ataque · ❤ vida · 👟 velocidade (chance de desviar) · só a carta da 🛡 frente pode ser atingida</p>
       <div className="flex justify-center gap-[3%]">{d.foe.map((u, i) => card(u, 'foe', i))}</div>
-      <div className="font-display text-center text-sm font-bold text-white">
-        {error || (d.winner && !locked ? <span className="text-3xl">{d.winner === 'me' ? '🏆 VITÓRIA!' : '💀 DERROTA'}</span> : null)}
+      <div className="font-display flex h-20 shrink-0 items-center justify-center gap-2 text-center text-sm font-bold text-white">
+        {error || (d.winner && !locked ? <span className="text-3xl">{d.winner === 'me' ? '🏆 VITÓRIA!' : '💀 DERROTA'}</span>
+          : sel === null && !fx ? <span className="text-4xl font-black italic text-white/25">VS</span> : null)}
         {sel !== null && d.me[sel].charge >= CHARGE && (
           <button type="button" onClick={() => void play({ a: sel, special: true })}
             className="cv-btn-primary animate-pulse px-6 py-3 text-base">⚡ Soltar especial -{damage(d.me, { a: sel, special: true })}</button>
@@ -194,6 +203,9 @@ export function DuelArena({ id, initial, onExit }: { id: string; initial: Duel; 
       </div>
       <div className="flex justify-center gap-[3%]">{d.me.map((u, i) => card(u, 'me', i))}</div>
 
+      {hitting && fx && !fx.dodge && (
+        <div className="pointer-events-none absolute inset-0 z-10" style={{ background: fx.special ? '#fde68a' : '#fff', animation: 'dFlash .4s forwards' }} />
+      )}
       {drag && (
         <svg className="pointer-events-none fixed inset-0 z-50 !m-0 h-full w-full">
           <line x1={drag.x0} y1={drag.y0} x2={drag.x} y2={drag.y} stroke="#22d3ee" strokeWidth="5" strokeDasharray="10 7" strokeLinecap="round" />
