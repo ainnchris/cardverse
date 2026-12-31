@@ -120,3 +120,36 @@ export function playCardRevealSound(rarity: CardRarity): void {
     osc.stop(start + duration + 0.02);
   });
 }
+
+type DuelSound = 'select' | 'attack' | 'hit' | 'break' | 'dodge' | 'special' | 'turn' | 'win' | 'lose';
+// cada nota: [freq inicial, freq final, atraso, duração, onda]
+const DUEL: Record<DuelSound, [number, number, number, number, OscillatorType][]> = {
+  select: [[520, 780, 0, 0.09, 'triangle']],
+  attack: [[180, 900, 0, 0.22, 'sawtooth']],
+  hit: [[160, 40, 0, 0.25, 'square'], [90, 30, 0, 0.35, 'sine']],
+  break: [[900, 60, 0, 0.5, 'sawtooth'], [1400, 200, 0.05, 0.35, 'square']],
+  dodge: [[700, 1500, 0, 0.18, 'sine']],
+  special: [[120, 960, 0, 0.8, 'sawtooth'], [240, 1920, 0, 0.8, 'triangle']],
+  turn: [[660, 660, 0, 0.1, 'sine'], [990, 990, 0.1, 0.16, 'sine']],
+  win: [523, 659, 784, 1047].map((f, i) => [f, f, i * 0.13, 0.3, 'triangle']),
+  lose: [392, 330, 262, 196].map((f, i) => [f, f * 0.96, i * 0.18, 0.35, 'sine']),
+};
+
+export function playDuelSound(name: DuelSound): void {
+  const ctx = getCtx();
+  if (!ctx) return;
+  for (const [from, to, delay, length, type] of DUEL[name]) {
+    const at = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(from, at);
+    osc.frequency.exponentialRampToValueAtTime(to, at + length);
+    gain.gain.setValueAtTime(0.09, at);
+    gain.gain.exponentialRampToValueAtTime(0.001, at + length);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(at);
+    osc.stop(at + length + 0.02);
+  }
+}

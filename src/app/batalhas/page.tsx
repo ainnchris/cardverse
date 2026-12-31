@@ -178,7 +178,7 @@ export default function BattlesPage() {
           Arena de Batalha Card Verse
         </h1>
         <p className="mt-1 text-sm font-semibold text-slate-300">
-          Arraste sua carta até a carta da frente do rival para atacar, ou sobre outra carta sua para um golpe em dupla. A 1ª carta que você escolher vai na frente. Quebre as 3 para vencer!
+          Toque na sua carta e depois no alvo (ou arraste) para atacar. A 1ª carta que você escolher vai na frente. Quebre as 3 para vencer!
         </p>
       </section>
 
