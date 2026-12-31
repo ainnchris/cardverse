@@ -454,29 +454,7 @@ export default function MarketPage() {
             })}
           </select>
 
-          <div className="grid grid-cols-3 gap-2">
-            {(
-              [
-                { id: 'strength', label: 'Força', icon: Swords },
-                { id: 'speed', label: 'Velocidade', icon: Zap },
-                { id: 'defense', label: 'Defesa', icon: Shield },
-              ] as const
-            ).map(({ id, label, icon: Icon }) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => setUpgradeAttr(id)}
-                className={`font-display flex items-center justify-center gap-1.5 rounded-xl border-2 py-2.5 text-xs font-bold ${
-                  upgradeAttr === id
-                    ? 'border-fuchsia-400 bg-fuchsia-500/25 text-white'
-                    : 'border-white/10 bg-black/40 text-slate-300'
-                }`}
-              >
-                <Icon className="h-4 w-4" />
-                {label}
-              </button>
-            ))}
-          </div>
+          <p className="rounded-xl bg-black/40 p-3 text-xs text-slate-300">Cada nível dá <b className="text-fuchsia-300">+3 em Força, Velocidade e Defesa</b>. No nível 5 o especial carrega em 2 turnos.</p>
 
           <button
             type="submit"

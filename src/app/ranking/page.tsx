@@ -87,80 +87,51 @@ export default function RankingPage() {
           Nenhum jogador ranqueado ainda.
         </div>
       ) : (
-        <div className="space-y-3">
-          {list.map((p, idx) => {
-            const rank = idx + 1;
-            return (
-              <Link
-                key={p.id}
-                href={`/jogador/${p.id}`}
-                className="cv-panel flex items-center justify-between gap-4 p-4 transition hover:-translate-y-0.5 hover:border-cyan-400/50"
-              >
-                <div className="flex items-center gap-4">
-                  <div
-                    className={`font-display flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 text-sm font-extrabold ${
-                      rank === 1
-                        ? 'border-amber-300 bg-amber-400 text-slate-950'
-                        : rank === 2
-                        ? 'border-slate-300 bg-slate-300 text-slate-950'
-                        : rank === 3
-                        ? 'border-orange-400 bg-orange-500 text-slate-950'
-                        : 'border-white/15 bg-black/50 text-slate-300'
-                    }`}
-                  >
-                    {rank === 1 ? (
-                      <Crown className="h-5 w-5" />
-                    ) : rank <= 3 ? (
-                      <Medal className="h-5 w-5" />
-                    ) : (
-                      `#${rank}`
-                    )}
+        <div className="space-y-8">
+          <style>{'@keyframes rkGlow{50%{transform:translateY(-8px);filter:brightness(1.25)}}'}</style>
+          <div className="grid items-end gap-4 sm:grid-cols-3">
+            {list.slice(0, 3).map((p, i) => {
+              const [title, color, order, size] = [
+                ['👑 LENDA SUPREMA', '#fbbf24', 'sm:order-2', 'py-10'],
+                ['🥈 DESAFIANTE', '#cbd5e1', 'sm:order-1', 'py-6'],
+                ['🥉 PROMESSA', '#fb923c', 'sm:order-3', 'py-5'],
+              ][i];
+              return (
+                <Link key={p.id} href={`/jogador/${p.id}`} className={`relative flex flex-col items-center overflow-hidden rounded-3xl border-2 bg-[#0b1022] px-3 ${size} ${order}`}
+                  style={{ borderColor: color, boxShadow: `0 0 ${i ? 20 : 55}px ${color}88`, animation: i ? undefined : 'rkGlow 3s ease-in-out infinite' }}>
+                  <div className="cv-rays pointer-events-none absolute -inset-1/2 opacity-30" style={{ background: `repeating-conic-gradient(${color}66 0 10deg, transparent 10deg 30deg)` }} />
+                  <span className="relative text-5xl font-black" style={{ color }}>#{i + 1}</span>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={p.avatarUrl || '/icon.svg'} alt="" className={`relative mt-2 rounded-full border-4 object-cover ${i ? 'h-20 w-20' : 'h-28 w-28'}`} style={{ borderColor: color }} />
+                  <span className="font-display relative mt-2 text-xl font-black text-white">{p.username}</span>
+                  <span className="relative rounded-full px-3 py-0.5 text-[11px] font-black text-black" style={{ background: color }}>{title}</span>
+                  <span className="relative mt-2 text-sm font-bold text-slate-200">{tab === 'level' ? `Nível ${p.level} · ${p.xp} XP` : `${p.uniqueCards} cartas únicas`}</span>
+                </Link>
+              );
+            })}
+          </div>
+          <div className="space-y-3">
+            {list.slice(3).map((p, i) => {
+              const above = list[i + 2];
+              const mine = tab === 'level' ? p.xp : p.uniqueCards;
+              const goal = tab === 'level' ? above.xp : above.uniqueCards;
+              return (
+                <Link key={p.id} href={`/jogador/${p.id}`} className="cv-panel flex items-center gap-4 p-4 transition hover:-translate-y-0.5">
+                  <b className="font-display w-10 text-xl text-slate-400">#{i + 4}</b>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={p.avatarUrl || '/icon.svg'} alt="" className="h-11 w-11 rounded-full object-cover" />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-bold text-white">{p.username}</p>
+                    <div className="my-1 h-2 overflow-hidden rounded-full bg-white/10">
+                      <div className="h-full bg-gradient-to-r from-cyan-400 to-fuchsia-500" style={{ width: `${goal ? Math.min(100, (mine / goal) * 100) : 100}%` }} />
+                    </div>
+                    <p className="text-xs text-cyan-200">🔥 Faltam {Math.max(1, goal - mine + 1)} {tab === 'level' ? 'XP' : 'cartas'} para passar {above.username}</p>
                   </div>
-
-                  {p.avatarUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={p.avatarUrl}
-                      alt={p.username}
-                      className="h-11 w-11 rounded-xl border border-white/20 object-cover"
-                    />
-                  ) : (
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-cyan-950 text-cyan-300">
-                      <User className="h-5 w-5" />
-                    </div>
-                  )}
-
-                  <div>
-                    <div className="font-display text-base font-bold text-white">
-                      {p.username}
-                    </div>
-                    <div className="inline-block rounded-md border border-fuchsia-400/35 bg-fuchsia-950/40 px-2 py-0.5 text-[11px] font-bold text-fuchsia-200">
-                      {p.activeTitle}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-4 text-right">
-                  <div>
-                    <div className="font-display text-sm font-bold text-amber-300">
-                      Nível {p.level}
-                    </div>
-                    <div className="font-mono text-[11px] text-slate-400">
-                      {p.xp} XP
-                    </div>
-                  </div>
-                  <div className="hidden sm:block">
-                    <div className="font-display text-sm font-bold text-cyan-300">
-                      {p.uniqueCards} únicas
-                    </div>
-                    <div className="font-mono text-[11px] text-slate-400">
-                      {p.totalCopies} cópias
-                    </div>
-                  </div>
-                </div>
-              </Link>
-            );
-          })}
+                  <span className="text-sm font-black text-amber-300">{tab === 'level' ? `Nv ${p.level}` : p.uniqueCards}</span>
+                </Link>
+              );
+            })}
+          </div>
         </div>
       )}
     </div>

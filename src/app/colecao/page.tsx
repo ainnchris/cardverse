@@ -1,5 +1,6 @@
 'use client';
 
+import { boostedStat, MAX_LEVEL } from '@/lib/balance';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ArrowUpDown,
@@ -29,6 +30,17 @@ type SortOption =
   | 'speed_desc'
   | 'defense_desc'
   | 'copies_desc';
+
+/** Mostra a melhor cópia: nível e atributos já com as melhorias. */
+function evolved(card: CardDefinition, copies: unknown[]) {
+  type C = { upgradeLevel?: number; bonusStrength?: number; bonusSpeed?: number; bonusDefense?: number };
+  const best = [...(copies as C[])].sort((a, b) => (b.upgradeLevel ?? 0) - (a.upgradeLevel ?? 0))[0];
+  const up = (v: number, plus = 0) => boostedStat(v, card.rarity, plus);
+  return {
+    level: Math.min(MAX_LEVEL, best?.upgradeLevel ?? 0),
+    card: best ? { ...card, stats: { strength: up(card.stats.strength, best.bonusStrength), speed: up(card.stats.speed, best.bonusSpeed), defense: up(card.stats.defense, best.bonusDefense) } } : card,
+  };
+}
 
 export default function CollectionPage() {
   const [cards, setCards] = useState<CardDefinition[]>([]);
@@ -388,7 +400,7 @@ export default function CollectionPage() {
             return (
               <HoloCard
                 key={card.id}
-                card={card}
+                {...evolved(card, cardInstances)}
                 owned={cardInstances.length > 0}
                 quantity={cardInstances.length}
                 isPrestige={hasPrestige}

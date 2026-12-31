@@ -8,6 +8,7 @@ import type { CardDefinition } from '@/types/card';
 interface HoloCardProps {
   card: CardDefinition;
   owned?: boolean;
+  level?: number;
   quantity?: number;
   isPrestige?: boolean;
   fullWidth?: boolean;
@@ -19,6 +20,7 @@ interface HoloCardProps {
 export function HoloCard({
   card,
   owned = true,
+  level = 0,
   quantity = 0,
   isPrestige = false,
   fullWidth = false,
@@ -195,6 +197,7 @@ export function HoloCard({
             </div>
 
             {/* 3 Battle Attributes */}
+            {level > 0 && <div className="text-center text-[11px] tracking-widest text-amber-300">{'★'.repeat(level)}{'☆'.repeat(5 - level)}</div>}
             <div className="mt-1.5 grid grid-cols-3 divide-x divide-white/15 border-t pt-1" style={{ borderColor: theme.accentHex }}>
               {([[Swords, 'ATQ', card.stats.strength, 'text-rose-400'], [Zap, 'VEL', card.stats.speed, 'text-cyan-300'], [Shield, 'DEF', card.stats.defense, 'text-emerald-300']] as const).map(([Icon, label, value, color]) => (
                 <div key={label} className="flex flex-col items-center leading-none">
