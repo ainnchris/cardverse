@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getCurrentAuthContext } from '@/lib/server/auth';
-import { awardPlayerXp, BATTLE_XP_REWARDS, type BotDifficulty } from '@/lib/server/battles';
+import { awardPlayerXp, BATTLE_CRYSTALS, BATTLE_XP_REWARDS, type BotDifficulty } from '@/lib/server/battles';
 import { playTurn, type Duel } from '@/lib/duel';
 import { isServiceRoleConfigured } from '@/lib/supabase/config';
 import { createSupabaseAdminClient } from '@/lib/supabase/server';
@@ -49,8 +49,20 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     }).eq('id', id).eq('status', 'active').eq('rounds->>turn', String(turn)).select('*').maybeSingle();
 
     if (!saved) return fail('Jogada desatualizada.', 409);
-    if (d.winner) await awardPlayerXp(b.challenger_id, xp);
-    return NextResponse.json({ battle: saved });
+    let crystals = 0;
+    if (d.winner) {
+      await awardPlayerXp(b.challenger_id, xp);
+      // cristais nas 10 primeiras batalhas do dia; PvP só quando vale XP
+      const { count } = await admin.from('battles').select('id', { count: 'exact', head: true })
+        .eq('challenger_id', b.challenger_id).eq('status', 'finished')
+        .gte('finished_at', new Date(Date.now() - 86_400_000).toISOString());
+      if ((count ?? 0) <= 10 && (b.mode === 'bot' || xp > 0)) {
+        crystals = BATTLE_CRYSTALS[b.mode === 'bot' ? diff : 'pvp'][d.winner === 'me' ? 'win' : 'loss'];
+        const { data: p } = await admin.from('profiles').select('crystals').eq('id', b.challenger_id).single();
+        await admin.from('profiles').update({ crystals: Number(p?.crystals ?? 0) + crystals }).eq('id', b.challenger_id);
+      }
+    }
+    return NextResponse.json({ battle: saved, reward: { xp, crystals } });
   } catch (err) {
     return fail(err instanceof Error ? err.message : 'Erro na jogada.');
   }

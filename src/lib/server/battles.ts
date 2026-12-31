@@ -28,6 +28,10 @@ export interface BattleRoundResult {
   winnerSide: 'challenger' | 'opponent' | 'draw';
 }
 
+export const BATTLE_CRYSTALS = {
+  easy: { win: 5, loss: 1 }, medium: { win: 10, loss: 2 }, hard: { win: 20, loss: 4 }, pvp: { win: 40, loss: 10 },
+};
+
 export const BATTLE_XP_REWARDS = {
   bot: {
     easy: { win: 15, loss: 5 },

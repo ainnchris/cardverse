@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { RARITY_THEMES } from '@/lib/rarity';
-import { playDuelSound as sfx } from '@/lib/sound';
+import { startBattleMusic, playDuelSound as sfx } from '@/lib/sound';
 import { CHARGE, damage, ready, type Action, type Duel, type Ev, type Side, type Unit } from '@/lib/duel';
 
 const CSS = `
@@ -32,7 +32,9 @@ export function DuelArena({ id, initial, onExit }: { id: string; initial: Duel; 
   const arena = useRef<HTMLElement>(null);
   const [lunge, setLunge] = useState({ x: 0, y: 0 });
 
-  useEffect(() => sfx('turn'), []);
+  const [muted, setMuted] = useState(false);
+  const [reward, setReward] = useState<{ xp: number; crystals: number } | null>(null);
+  useEffect(() => (muted || d.winner ? undefined : startBattleMusic()), [muted, d.winner]);
 
   async function play(action: Action) {
     if (busy.current || d.winner) return;
@@ -49,6 +51,7 @@ export function DuelArena({ id, initial, onExit }: { id: string; initial: Duel; 
       const data = await res.json();
       if (!res.ok) return setError(data.error);
       const next: Duel = data.battle.rounds;
+      setReward(data.reward ?? null);
       let shown = d;
       for (const e of next.events) {
         const key: Side = e.side === 'me' ? 'foe' : 'me';
@@ -187,6 +190,10 @@ export function DuelArena({ id, initial, onExit }: { id: string; initial: Duel; 
       onPointerMove={(e) => drag && setDrag({ ...drag, x: e.clientX, y: e.clientY })}
       onPointerUp={drop} onPointerLeave={() => setDrag(null)} onContextMenu={(e) => e.preventDefault()}>
       <style>{CSS}</style>
+      <button type="button" onClick={() => setMuted(!muted)} className="absolute right-3 top-12 z-30 rounded-lg bg-black/60 px-3 py-1 text-xs font-bold text-white">{muted ? '🔇 Música' : '🎵 Música'}</button>
+      {d.winner && !locked && reward && (
+        <div className="pointer-events-none absolute inset-x-0 top-[62%] z-30 !m-0 text-center text-lg font-black text-amber-300 drop-shadow-[0_2px_3px_#000]">+{reward.xp} XP · +{reward.crystals} 💎</div>
+      )}
       <button type="button" onClick={() => setHelp(!help)} className="absolute left-3 top-3 z-30 rounded-lg bg-black/60 px-3 py-1 text-xs font-bold text-white lg:hidden">? Ajuda</button>
       <aside className={`${help ? 'block' : 'hidden'} absolute left-3 top-14 z-30 w-72 rounded-2xl border border-cyan-300/30 bg-[#0b1022]/95 p-4 text-left shadow-2xl lg:left-5 lg:top-1/2 lg:block lg:-translate-y-1/2`}>
         <h3 className="font-display mb-3 text-lg font-bold text-cyan-200">Como jogar</h3>

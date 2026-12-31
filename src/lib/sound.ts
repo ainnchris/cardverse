@@ -153,3 +153,37 @@ export function playDuelSound(name: DuelSound): void {
     osc.stop(at + length + 0.02);
   }
 }
+
+/** Música de luta original, em loop. Devolve a função que para. */
+export function startBattleMusic(): () => void {
+  const ctx = getCtx();
+  if (!ctx) return () => {};
+  const out = ctx.createGain();
+  out.gain.value = 0.07;
+  out.connect(ctx.destination);
+  const bass = [110, 110, 131, 110, 147, 131, 98, 104];
+  const lead = [440, 0, 523, 659, 0, 587, 523, 0, 440, 392, 0, 440, 523, 0, 330, 0];
+  let step = 0;
+  const note = (f: number, type: OscillatorType, len: number, vol: number) => {
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(f, ctx.currentTime);
+    g.gain.setValueAtTime(vol, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + len);
+    o.connect(g);
+    g.connect(out);
+    o.start();
+    o.stop(ctx.currentTime + len);
+  };
+  const timer = setInterval(() => {
+    note(bass[Math.floor(step / 2) % bass.length], 'sawtooth', 0.14, 0.7);
+    if (lead[step % lead.length]) note(lead[step % lead.length], 'square', 0.18, 0.35);
+    if (step % 4 === 0) note(70, 'sine', 0.2, 1.4);
+    step += 1;
+  }, 190);
+  return () => {
+    clearInterval(timer);
+    out.disconnect();
+  };
+}

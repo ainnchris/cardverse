@@ -13,6 +13,7 @@ import type {
   BattleCardSnapshot,
   BotDifficulty,
 } from '@/lib/server/battles';
+import { BattleHistory, BattleLoading } from '@/components/battle/BattleExtras';
 import { DuelArena } from '@/components/battle/DuelArena';
 import type { Duel } from '@/lib/duel';
 import type { CardDefinition, CardInstance } from '@/types/card';
@@ -123,6 +124,7 @@ export default function BattlesPage() {
         setMessage(data.error ?? 'Erro ao iniciar batalha.');
         return;
       }
+      await new Promise((r) => setTimeout(r, 2100));
       setActiveBattle(data.battle);
       await loadData();
     } finally {
@@ -193,6 +195,18 @@ export default function BattlesPage() {
           onExit={() => { setActiveBattle(null); void loadData(); }} />
       )}
 
+      {!activeBattle && (
+        <div className="grid gap-3 sm:grid-cols-3">
+          {[['1', 'Monte seu time', 'Escolha até 3 cartas.'], ['2', 'Escolha o rival', 'Bot ou o time de um amigo.'], ['3', 'Lute e ganhe', mode === 'pvp' ? 'Vitória: 220 XP + 40 💎 (1ª do dia por amigo)' : 'XP e 💎 nas 10 primeiras lutas do dia.']].map(([n, t, d]) => (
+            <div key={n} className="cv-panel flex items-center gap-3 p-4">
+              <b className="font-display flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-cyan-400 text-lg text-black">{n}</b>
+              <div><p className="font-display font-bold text-white">{t}</p><p className="text-xs text-slate-400">{d}</p></div>
+            </div>
+          ))}
+        </div>
+      )}
+      {busy && <BattleLoading />}
+
       {/* New Battle Setup */}
       {!activeBattle && (
         <section className="cv-panel space-y-6 p-6">
@@ -226,9 +240,9 @@ export default function BattlesPage() {
           {mode === 'bot' ? (
             <div className="flex flex-wrap gap-2.5">
                 {([
-                  { id: 'easy', label: 'Bot Fácil (15 XP)' },
-                  { id: 'medium', label: 'Bot Médio (25 XP)' },
-                  { id: 'hard', label: 'Bot Difícil (40 XP)' },
+                  { id: 'easy', label: '🤖 Fácil · vitória 15 XP + 5 💎' },
+                  { id: 'medium', label: '🤖 Médio · vitória 25 XP + 10 💎' },
+                  { id: 'hard', label: '🤖 Difícil · vitória 40 XP + 20 💎' },
                 ] as const).map((d) => (
                 <button
                   key={d.id}
@@ -321,39 +335,7 @@ export default function BattlesPage() {
       )}
 
       {/* Battle History & Pending PvP */}
-      <section className="cv-panel space-y-3 p-6">
-        <h2 className="font-display text-lg font-bold text-white">
-          Histórico &amp; Desafios ({battles.length})
-        </h2>
-        {battles.map((b) => {
-          const canResume = b.status === 'active' && b.rounds?.v === 2 && b.challenger_id === currentUserId;
-          return (
-            <div
-              key={b.id}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-black/35 px-4 py-3 text-xs"
-            >
-              <div>
-                <span className="font-bold uppercase text-cyan-300">
-                  {b.mode === 'bot' ? `Bot (${b.bot_difficulty})` : 'PvP'}
-                </span>{' '}
-                • Placar {b.challenger_score} x {b.opponent_score} • Status:{' '}
-                <strong className="text-white">{b.status}</strong>
-              </div>
-              <div className="flex gap-2">
-                {canResume && (
-                  <button
-                    type="button"
-                    onClick={() => setActiveBattle(b)}
-                    className="cv-btn-dark px-3 py-1.5 text-xs"
-                  >
-                    Continuar Duelo
-                  </button>
-                )}
-              </div>
-            </div>
-          );
-        })}
-      </section>
+      <BattleHistory battles={battles} me={currentUserId} />
     </div>
   );
 }
