@@ -4,7 +4,7 @@ export type Side = 'me' | 'foe';
 export type Unit = BattleCardSnapshot & { hp: number; max: number; rest: number; charge: number };
 export type Action = { a: number; t: number; b?: number; special?: boolean };
 export type Ev = { side: Side; from: number[]; to: number; dmg: number; hp: number; dodge: boolean; special: boolean };
-export type Duel = { v: 2; turn: number; me: Unit[]; foe: Unit[]; events: Ev[]; winner: Side | null };
+export type Duel = { v: 2; turn: number; me: Unit[]; foe: Unit[]; events: Ev[]; winner: Side | null; rival?: string };
 
 export const CHARGE = 3;
 /** Vantagem do nível 5: especial em 2 turnos. */

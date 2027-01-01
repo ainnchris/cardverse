@@ -64,7 +64,7 @@ export function BattleLoading() {
     return () => clearInterval(t);
   }, []);
   return (
-    <div className="fixed inset-0 z-[110] flex flex-col items-center justify-center gap-6 bg-[#070914]">
+    <div className="fixed inset-0 z-[110] !m-0 flex h-dvh w-screen flex-col items-center justify-center gap-6 bg-[#070914]">
       <span className="font-display animate-pulse text-7xl font-black italic text-white [text-shadow:0_0_30px_#f43f5e,0_0_60px_#22d3ee]">VS</span>
       <p className="font-display text-lg font-bold text-cyan-200">{pct < 50 ? 'Embaralhando cartas...' : 'Preparando a arena...'}</p>
       <div className="h-3 w-72 overflow-hidden rounded-full bg-white/10">

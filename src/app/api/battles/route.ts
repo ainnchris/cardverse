@@ -189,7 +189,12 @@ export async function POST(request: Request) {
     }
 
     // PvP: ataca o time de defesa do amigo (ou as 3 cartas mais fortes dele)
-    const opponentId = typeof body.opponentId === 'string' ? body.opponentId.trim() : '';
+    let opponentId = typeof body.opponentId === 'string' ? body.opponentId.trim() : '';
+    if (opponentId === 'random') {
+      const { data: owners } = await admin.from('card_instances').select('owner_id').neq('owner_id', auth.profile.id).limit(1000);
+      const ids = [...new Set((owners ?? []).map((o) => o.owner_id as string))];
+      opponentId = ids[Math.floor(Math.random() * ids.length)] ?? '';
+    }
     if (!opponentId || opponentId === auth.profile.id) {
       return NextResponse.json({ error: 'Selecione um oponente válido.' }, { status: 400 });
     }
@@ -211,9 +216,10 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Esse jogador ainda não tem cartas.' }, { status: 400 });
     }
     while (defense.length < 3) defense.push(defense[0]);
-    return createDuel({ mode: 'pvp', opponent_id: opponentId }, defense);
+    const { data: rival } = await admin.from('profiles').select('username').eq('id', opponentId).maybeSingle();
+    return createDuel({ mode: 'pvp', opponent_id: opponentId }, defense, rival?.username ?? 'Jogador');
 
-    async function createDuel(extra: object, foe: ReturnType<typeof toBattleSnapshot>[]) {
+    async function createDuel(extra: object, foe: ReturnType<typeof toBattleSnapshot>[], rival = 'Bot') {
       const { data: battle, error } = await admin
         .from('battles')
         .insert({
@@ -221,7 +227,7 @@ export async function POST(request: Request) {
           challenger_id: auth.profile!.id,
           challenger_cards: challengerDeck,
           opponent_cards: foe,
-          rounds: newDuel(challengerDeck, foe),
+          rounds: { ...newDuel(challengerDeck, foe), rival },
           status: 'active',
         })
         .select('*')

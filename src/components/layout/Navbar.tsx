@@ -1,5 +1,6 @@
 'use client';
 
+import { ProfileStats } from '@/components/layout/ProfileStats';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -125,7 +126,7 @@ export function Navbar() {
           <Link
             href="/perfil"
             onClick={onNavigate}
-            className="flex items-center gap-3 rounded-2xl border-2 border-white/15 border-b-4 border-b-slate-950 bg-[#121833] p-2.5 text-xs font-bold text-white transition hover:-translate-y-0.5 hover:border-cyan-400/50"
+            className="flex flex-wrap items-center gap-3 rounded-2xl border-2 border-white/15 border-b-4 border-b-slate-950 bg-[#121833] p-2.5 text-xs font-bold text-white transition hover:-translate-y-0.5 hover:border-cyan-400/50"
           >
             {authState.profile.avatarUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -147,6 +148,7 @@ export function Navbar() {
                 NV.{authState.profile.level}
               </div>
             </div>
+            <ProfileStats />
           </Link>
         ) : authState?.mode === 'supabase' ? (
           <Link

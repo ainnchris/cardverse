@@ -1,5 +1,6 @@
 'use client';
 
+import { Shuffle } from 'lucide-react';
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
@@ -260,7 +261,13 @@ export default function BattlesPage() {
               ))}
             </div>
           ) : (
-            <FriendCode onFound={(p) => setOpponentId(p.id)} />
+            <div className="space-y-3">
+              <button type="button" onClick={() => setOpponentId('random')}
+                className={`${opponentId === 'random' ? 'cv-btn-primary' : 'cv-btn-dark'} flex items-center gap-2 px-5 py-3 text-sm`}>
+                <Shuffle className="h-4 w-4" /> Adversário aleatório
+              </button>
+              <FriendCode onFound={(p) => setOpponentId(p.id)} />
+            </div>
           )}
 
           {/* Pick 1-3 Cards */}
@@ -319,7 +326,7 @@ export default function BattlesPage() {
             ) : (
               <Swords className="h-4 w-4" />
             )}
-            {mode === 'bot' ? 'Iniciar Batalha contra Bot' : 'Atacar time do amigo'}
+            {mode === 'bot' ? 'Iniciar Batalha contra Bot' : (opponentId === 'random' ? 'Procurar adversário' : 'Atacar time do amigo')}
           </button>
         </section>
       )}

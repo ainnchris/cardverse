@@ -33,6 +33,12 @@ export function DuelArena({ id, initial, onExit }: { id: string; initial: Duel; 
   const [lunge, setLunge] = useState({ x: 0, y: 0 });
 
   const [muted, setMuted] = useState(false);
+  // sai sozinho depois do resultado
+  useEffect(() => {
+    if (!d.winner || locked) return;
+    const t = setTimeout(onExit, 4500);
+    return () => clearTimeout(t);
+  }, [d.winner, locked]); // eslint-disable-line react-hooks/exhaustive-deps
   const [reward, setReward] = useState<{ xp: number; crystals: number } | null>(null);
   useEffect(() => (muted || d.winner ? undefined : startBattleMusic()), [muted, d.winner]);
 
@@ -219,6 +225,7 @@ export function DuelArena({ id, initial, onExit }: { id: string; initial: Duel; 
           : sel === null ? 'Sua vez! 1. Toque em uma das suas cartas'
           : '2. Toque em ATACAR (vermelho) ou DUPLA (verde)'}
       </div>
+      <p className="font-display text-center text-sm font-black uppercase tracking-widest text-rose-300">Adversário: {d.rival ?? 'Rival'}</p>
       <div className="flex justify-center gap-[3%]">{d.foe.map((u, i) => card(u, 'foe', i))}</div>
       <div className="font-display flex h-20 shrink-0 items-center justify-center gap-2 text-center text-sm font-bold text-white">
         {error || (d.winner && !locked ? <span className="text-3xl">{d.winner === 'me' ? 'VITÓRIA!' : 'DERROTA'}</span>

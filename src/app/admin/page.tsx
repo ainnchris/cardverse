@@ -1,5 +1,6 @@
 'use client';
 
+import { balanceStats, BUDGET } from '@/lib/balance';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Activity,
@@ -793,6 +794,10 @@ export default function AdminPage() {
                   </button>
                 </div>
 
+                <p className="mb-2 rounded-lg bg-black/40 px-3 py-2 text-xs text-slate-300">
+                  Orçamento da raridade: <b className="text-white">{form.strength + form.speed + form.defense} de {BUDGET[form.rarity]}</b>. No jogo ficará:
+                  <b className="text-cyan-300"> {Object.values(balanceStats(form, form.rarity)).join(' / ')}</b> (Força / Velocidade / Defesa)
+                </p>
                 <div className="grid gap-4 sm:grid-cols-3">
                   {(
                     [
