@@ -250,14 +250,14 @@ export default function TradesPage() {
             Central de Trocas
           </h1>
           <p className="mt-2 text-sm font-semibold text-slate-400">
-            Entre com sua conta do Discord para negociar cartas com seus amigos.
+            Entre na sua conta para negociar cartas com seus amigos.
           </p>
           <Link
             href="/login"
             className="font-display mt-5 inline-flex items-center gap-2 rounded-xl border-2 border-indigo-300/60 border-b-4 border-b-indigo-900 bg-[#5865F2] px-5 py-3 text-sm font-bold text-white"
           >
             <LogIn className="h-4 w-4" />
-            Entrar com Discord
+            Entrar
           </Link>
         </div>
       </div>

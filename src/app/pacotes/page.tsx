@@ -186,7 +186,7 @@ export default function PacksPage() {
         <div className="cv-panel flex flex-col items-center justify-between gap-4 p-6 sm:flex-row">
           <div>
             <h2 className="font-display text-lg font-bold text-white">
-              Entre com Discord para resgatar seu Pacote Inicial
+              Entre na sua conta para resgatar seu Pacote Inicial
             </h2>
             <p className="text-xs font-semibold text-slate-400">
               Suas cartas, XP e recompensas ficam salvos com segurança na sua conta.
@@ -197,7 +197,7 @@ export default function PacksPage() {
             className="font-display inline-flex items-center gap-2 rounded-xl border-2 border-indigo-300/60 border-b-4 border-b-indigo-900 bg-[#5865F2] px-5 py-3 text-sm font-bold text-white"
           >
             <LogIn className="h-4 w-4" />
-            Entrar com Discord
+            Entrar
           </Link>
         </div>
       )}

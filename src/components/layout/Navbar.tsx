@@ -157,7 +157,7 @@ export function Navbar() {
             className="font-display flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-indigo-300/60 border-b-4 border-b-indigo-900 bg-[#5865F2] px-4 py-3 text-xs font-bold text-white transition hover:-translate-y-0.5 hover:brightness-110"
           >
             <LogIn className="h-4 w-4" />
-            Entrar com Discord
+            Entrar
           </Link>
         ) : (
           <div className="flex items-center justify-center gap-2 rounded-2xl border-2 border-cyan-400/35 bg-cyan-950/50 px-3 py-2.5 text-xs font-bold text-cyan-200">

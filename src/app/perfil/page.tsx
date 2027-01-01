@@ -169,14 +169,14 @@ export default function ProfilePage() {
             Você ainda não está conectado
           </h1>
           <p className="mt-1 text-sm text-slate-400">
-            Faça login com sua conta do Discord para acessar seu perfil, vitrine e conquistas.
+            Faça login ou Google para acessar seu perfil, vitrine e conquistas.
           </p>
           <Link
             href="/login"
             className="font-display mt-5 inline-flex items-center gap-2 rounded-xl border-2 border-indigo-300/60 border-b-4 border-b-indigo-900 bg-[#5865F2] px-5 py-3 text-sm font-bold text-white"
           >
             <LogIn className="h-4 w-4" />
-            Entrar com Discord
+            Entrar
           </Link>
         </div>
       ) : (
