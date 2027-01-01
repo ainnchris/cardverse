@@ -1,6 +1,7 @@
 'use client';
 
 import { CardBack } from '@/components/cards/CardBack';
+import { CrystalIcon } from '@/components/ui/CrystalIcon';
 import { PackTear } from '@/components/packs/PackTear';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
@@ -10,7 +11,6 @@ import {
   CalendarCheck2,
   Crown,
   Flame,
-  Gem,
   Gift,
   Loader2,
   Lock,
@@ -400,7 +400,7 @@ export default function PacksPage() {
                     onClick={() => askOpen(tier.id, 'crystals')}
                     className="cv-btn-dark w-full py-2 text-xs disabled:opacity-45"
                   >
-                    <Gem className="h-3.5 w-3.5 text-fuchsia-400" />
+                    <CrystalIcon className="h-3.5 w-3.5 text-fuchsia-400" />
                     Abrir com {tier.crystalCost} Cristais
                   </button>
                 </div>
@@ -472,7 +472,7 @@ export default function PacksPage() {
 
             <div className="rounded-2xl border-2 border-white/15 border-b-4 border-b-slate-950 bg-[#0b1022] px-5 py-3">
               <div className="flex items-center gap-1 text-[11px] font-extrabold uppercase text-slate-400">
-                <Gem className="h-3.5 w-3.5 text-fuchsia-400" />
+                <CrystalIcon className="h-3.5 w-3.5 text-fuchsia-400" />
                 Cristais
               </div>
               <div className="font-display mt-0.5 text-2xl font-bold text-fuchsia-300">
@@ -522,7 +522,7 @@ export default function PacksPage() {
 
       {pending && <PackTear onCancel={() => setPending(null)} onOpen={() => { setPending(null); void handleOpenPack(...pending); }} />}
       {phase === 'spinning' && (
-        <button type="button" onClick={() => skipRef.current()} className="cv-btn-dark fixed bottom-6 right-6 z-[110] px-4 py-2 text-xs">Pular ⏭</button>
+        <button type="button" onClick={() => skipRef.current()} className="cv-btn-dark fixed bottom-6 right-6 z-[110] px-4 py-2 text-xs">Pular</button>
       )}
       {phase === 'revealed' && openedResults[0] && (
         <div className="pointer-events-none fixed inset-0 z-[105]" style={{ background: RARITY_THEMES[openedResults[0].card.rarity].accentHex, animation: `cvFlash ${hasHighRarityPull ? 1.4 : 0.7}s ease-out forwards` }}>

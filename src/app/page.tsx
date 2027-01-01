@@ -134,7 +134,7 @@ export default async function HomePage() {
     <div className="mx-auto max-w-7xl space-y-12 px-4 py-8 sm:px-6 lg:px-8">
       {/* Clean Tactical Gamer Hero */}
       <section className="relative py-8 sm:py-14">
-        <style>{'@keyframes cvFloat{50%{transform:translateY(-12px)}}'}</style>
+        <style>{'@keyframes cvFloat{0%,100%{transform:translateY(0) perspective(900px) rotateY(-16deg)}50%{transform:translateY(-24px) perspective(900px) rotateY(16deg) scale(1.05)}}'}</style>
         <HeroBackdrop images={showcaseCards.map((c) => c.imageUrl)} />
 
         <div className="relative grid items-center gap-10 lg:grid-cols-[1.1fr_1fr]">
@@ -223,8 +223,8 @@ export default async function HomePage() {
                       fanTransforms[index] ?? ''
                     } ${index !== 1 ? 'hidden sm:block' : ''}`}
                   >
-                    <div style={{ animation: `cvFloat 5s ease-in-out ${index * 0.6}s infinite` }}>
-                      <HoloCard card={card} owned size="sm" />
+                    <div style={{ animation: `cvFloat 4s ease-in-out ${index * 0.5}s infinite` }}>
+                      <HoloCard card={card} owned size="sm" clean />
                     </div>
                   </div>
                 );

@@ -1,5 +1,7 @@
 'use client';
 import React, { useEffect, useState } from 'react';
+import { Hammer, Star, TrendingUp } from 'lucide-react';
+import { CrystalIcon } from '@/components/ui/CrystalIcon';
 import { usePathname } from 'next/navigation';
 
 /** Saldos sempre à vista. */
@@ -14,12 +16,18 @@ export function Wallet() {
   }, [path]);
   if (!w) return null;
   return (
-    <div className="sticky top-2 z-40 flex justify-end gap-2 px-4 pt-3 text-xs font-black">
-      {[['⭐ Nível', w.level, '#fbbf24'], ['✨ XP', w.xp, '#a78bfa'], ['💎 Cristais', w.crystals, '#22d3ee'], ['🔧 PM', w.upgrade_points, '#f472b6']].map(([label, v, c]) => (
-        <span key={label as string} className="rounded-full border bg-[#0b1022]/95 px-3 py-1.5 text-white shadow-lg" style={{ borderColor: c as string }}>
-          <span className="text-slate-400">{label}</span> {Number(v).toLocaleString('pt-BR')}
-        </span>
-      ))}
+    <div className="flex justify-end px-4 pt-4">
+      <div className="cv-panel flex divide-x divide-white/10 px-1 py-2">
+        {([['Nível', w.level, Star, 'text-amber-300'], ['XP', w.xp, TrendingUp, 'text-violet-300'], ['Cristais', w.crystals, CrystalIcon, ''], ['Melhoria', w.upgrade_points, Hammer, 'text-pink-300']] as const).map(([label, v, Icon, c]) => (
+          <div key={label} className="flex items-center gap-2 px-3">
+            <Icon className={`h-5 w-5 ${c}`} />
+            <div className="leading-none">
+              <b className="font-display block text-sm text-white">{Number(v).toLocaleString('pt-BR')}</b>
+              <span className="text-[9px] font-bold uppercase tracking-wider text-slate-400">{label}</span>
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

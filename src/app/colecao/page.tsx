@@ -414,7 +414,7 @@ export default function CollectionPage() {
       {/* Duplicate Lab: Prestige Fusion & Mass Decompose */}
       {(fusableCards.length > 0 || excessDuplicatesCount > 0 || dupNotice) && (
         <details className="cv-panel p-5">
-          <summary className="font-display cursor-pointer font-bold text-amber-200">🧪 Laboratório de Duplicatas (toque para abrir)</summary>
+          <summary className="font-display cursor-pointer font-bold text-amber-200">Laboratório de Duplicatas (toque para abrir)</summary>
           <div className="mt-4 space-y-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>

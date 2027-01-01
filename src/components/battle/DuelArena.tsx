@@ -147,13 +147,13 @@ export function DuelArena({ id, initial, onExit }: { id: string; initial: Duel; 
             <path d="M15 18 8 9 9 0M15 18 26 12 30 4M15 18 19 29 16 40M15 18 4 25 0 34M19 29 30 33" />
           </svg>
           <span className="absolute left-1 top-1 rounded bg-black/80 px-1.5 text-[10px] font-bold text-white">
-            {u.rest ? '💤 Descansa' : glow ? '⚡ Especial' : u.name}
+            {u.rest ? 'Descansa' : glow ? 'Especial' : u.name}
           </span>
         </div>
         <div className="mt-1 h-2 overflow-hidden rounded bg-white/10">
           <div className="h-full bg-emerald-400 transition-all duration-500" style={{ width: `${(u.hp / u.max) * 100}%` }} />
         </div>
-        <div className="text-center text-[11px] font-bold text-slate-200">⚔ {u.strength} · ❤ {u.hp} · 👟 {u.speed}</div>
+        <div className="text-center text-[11px] font-bold text-slate-200">ATQ {u.strength} · VIDA {u.hp} · VEL {u.speed}</div>
         {sel !== null && actionFor(sel, side, i) && (
           <div className={`pointer-events-none absolute inset-x-0 top-1/2 animate-bounce rounded-lg py-1 text-center text-xs font-black text-black ${side === 'foe' ? 'bg-rose-400' : 'bg-emerald-400'}`}>
             {side === 'foe' ? 'ATACAR' : 'DUPLA'} -{damage(d.me, actionFor(sel, side, i)!)}
@@ -190,9 +190,9 @@ export function DuelArena({ id, initial, onExit }: { id: string; initial: Duel; 
       onPointerMove={(e) => drag && setDrag({ ...drag, x: e.clientX, y: e.clientY })}
       onPointerUp={drop} onPointerLeave={() => setDrag(null)} onContextMenu={(e) => e.preventDefault()}>
       <style>{CSS}</style>
-      <button type="button" onClick={() => setMuted(!muted)} className="absolute right-3 top-12 z-30 rounded-lg bg-black/60 px-3 py-1 text-xs font-bold text-white">{muted ? '🔇 Música' : '🎵 Música'}</button>
+      <button type="button" onClick={() => setMuted(!muted)} className="absolute right-3 top-12 z-30 rounded-lg bg-black/60 px-3 py-1 text-xs font-bold text-white">{muted ? 'Ligar música' : 'Desligar música'}</button>
       {d.winner && !locked && reward && (
-        <div className="pointer-events-none absolute inset-x-0 top-[62%] z-30 !m-0 text-center text-lg font-black text-amber-300 drop-shadow-[0_2px_3px_#000]">+{reward.xp} XP · +{reward.crystals} 💎</div>
+        <div className="pointer-events-none absolute inset-x-0 top-[62%] z-30 !m-0 text-center text-lg font-black text-amber-300 drop-shadow-[0_2px_3px_#000]">+{reward.xp} XP · +{reward.crystals} cristais</div>
       )}
       <button type="button" onClick={() => setHelp(!help)} className="absolute left-3 top-3 z-30 rounded-lg bg-black/60 px-3 py-1 text-xs font-bold text-white lg:hidden">? Ajuda</button>
       <aside className={`${help ? 'block' : 'hidden'} absolute left-3 top-14 z-30 w-72 rounded-2xl border border-cyan-300/30 bg-[#0b1022]/95 p-4 text-left shadow-2xl lg:left-5 lg:top-1/2 lg:block lg:-translate-y-1/2`}>
@@ -203,29 +203,29 @@ export function DuelArena({ id, initial, onExit }: { id: string; initial: Duel; 
           </p>
         ))}
         <div className="mt-3 space-y-1 border-t border-white/10 pt-3 text-xs text-slate-300">
-          <p>⚔ Ataque: dano que causa</p>
-          <p>❤ Vida: quando zera, a carta quebra</p>
-          <p>👟 Velocidade: se for maior, pode desviar</p>
+          <p>Ataque: dano que causa</p>
+          <p>Vida: quando zera, a carta quebra</p>
+          <p>Velocidade: se for maior, pode desviar</p>
         </div>
         <div className="mt-3 space-y-2 border-t border-white/10 pt-3 text-xs text-slate-300">
           <p><b className="text-emerald-300">Golpe em dupla:</b> escolha uma carta sua e toque em outra sua. Bate forte na rival com menos vida, mas as duas descansam um turno.</p>
           <p><b className="text-amber-300">Especial:</b> quando a carta brilhar, escolha-a e toque no botão. Acerta a rival com menos vida.</p>
         </div>
       </aside>
-      <button type="button" onClick={onExit} className="absolute right-3 top-3 z-30 rounded-lg bg-black/60 px-3 py-1 text-xs font-bold text-white">Sair ✕</button>
+      <button type="button" onClick={onExit} className="absolute right-3 top-3 z-30 rounded-lg bg-black/60 px-3 py-1 text-xs font-bold text-white">Sair</button>
       <div className={`mx-16 flex h-14 shrink-0 items-center justify-center rounded-xl px-3 text-center text-sm font-bold ${locked ? 'bg-rose-500/20 text-rose-200' : 'bg-cyan-500/20 text-cyan-100'}`}>
         {d.winner ? 'Fim da batalha'
-          : locked ? (fx?.side === 'foe' ? '🔴 Vez do rival...' : '💥 Atacando!')
-          : sel === null ? '🟢 Sua vez! 1. Toque em uma das suas cartas'
+          : locked ? (fx?.side === 'foe' ? 'Vez do rival...' : 'Atacando!')
+          : sel === null ? 'Sua vez! 1. Toque em uma das suas cartas'
           : '2. Toque em ATACAR (vermelho) ou DUPLA (verde)'}
       </div>
       <div className="flex justify-center gap-[3%]">{d.foe.map((u, i) => card(u, 'foe', i))}</div>
       <div className="font-display flex h-20 shrink-0 items-center justify-center gap-2 text-center text-sm font-bold text-white">
-        {error || (d.winner && !locked ? <span className="text-3xl">{d.winner === 'me' ? '🏆 VITÓRIA!' : '💀 DERROTA'}</span>
+        {error || (d.winner && !locked ? <span className="text-3xl">{d.winner === 'me' ? 'VITÓRIA!' : 'DERROTA'}</span>
           : sel === null && !fx ? <span className="text-4xl font-black italic text-white/25">VS</span> : null)}
         {sel !== null && d.me[sel].charge >= chargeOf(d.me[sel]) && (
           <button type="button" onClick={() => void play({ a: sel, t: d.foe.map((_, k) => k).filter((k) => d.foe[k].hp > 0).sort((x, y) => d.foe[x].hp - d.foe[y].hp)[0], special: true })}
-            className="cv-btn-primary animate-pulse px-6 py-3 text-base">⚡ Soltar especial -{damage(d.me, { a: sel, special: true })}</button>
+            className="cv-btn-primary animate-pulse px-6 py-3 text-base">Soltar especial -{damage(d.me, { a: sel, special: true })}</button>
         )}
         {d.winner && !locked && <button type="button" onClick={onExit} className="cv-btn-primary ml-3 px-4 py-2 text-xs">Nova batalha</button>}
       </div>

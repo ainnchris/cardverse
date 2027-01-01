@@ -29,7 +29,7 @@ export function PackTear({ onOpen, onCancel }: { onOpen: () => void; onCancel: (
         {/* aba serrilhada que rasga */}
         <div className="absolute inset-x-0 top-0 z-10 flex h-20 items-center justify-center text-xs font-black text-slate-800 transition-all duration-500"
           style={{ clipPath: `polygon(${zig(true)},100% 100%,0 100%)`, background: FOIL, transform: torn ? 'translate(190px,-170px) rotate(40deg)' : `translateX(${pull}px) rotate(${pull / 12}deg)`, opacity: torn ? 0 : 1 }}>
-          <span className="border-b-2 border-dashed border-slate-700">RASGUE AQUI ➜</span>
+          <span className="border-b-2 border-dashed border-slate-700">RASGUE AQUI</span>
         </div>
         <div className="absolute inset-x-0 bottom-0 top-20 overflow-hidden bg-[#14206b]" style={{ clipPath: `polygon(0 0,100% 0,${zig(false)})` }}>
           <div className="absolute -left-20 -top-12 h-44 w-80 -rotate-12 rounded-full bg-cyan-400" />

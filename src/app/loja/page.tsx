@@ -1,14 +1,14 @@
 'use client';
 
+import { PackArt } from '@/components/packs/PackArt';
+import { CrystalIcon } from '@/components/ui/CrystalIcon';
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   CheckCircle2,
   Clock,
-  Gem,
   Loader2,
   LogIn,
-  PackageOpen,
   ShoppingBag,
   Sparkles,
 } from 'lucide-react';
@@ -136,7 +136,7 @@ export default function DailyShopPage() {
 
             <div className="rounded-2xl border-2 border-cyan-400/35 bg-black/50 px-5 py-3">
               <div className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase text-cyan-300">
-                <Gem className="h-3.5 w-3.5" />
+                <CrystalIcon className="h-3.5 w-3.5" />
                 Seus Cristais
               </div>
               <div className="font-display mt-0.5 text-2xl font-bold text-white">
@@ -206,7 +206,7 @@ export default function DailyShopPage() {
                       : theme.label}
                   </span>
                   <span className="font-display flex items-center gap-1 text-sm font-bold text-cyan-300">
-                    <Gem className="h-3.5 w-3.5" />
+                    <CrystalIcon className="h-3.5 w-3.5" />
                     {slot.price}
                   </span>
                 </div>
@@ -214,19 +214,7 @@ export default function DailyShopPage() {
                 {slot.card ? (
                   <HoloCard card={slot.card} owned fullWidth />
                 ) : (
-                  <div className="flex aspect-[5/7] flex-col items-center justify-center rounded-2xl border-2 border-white/15 bg-gradient-to-b from-[#1b1438] via-[#10142a] to-[#080b16] p-4 text-center shadow-inner">
-                    <div
-                      className={`flex h-20 w-20 items-center justify-center rounded-3xl border-2 ${theme.borderClass} bg-black/50 shadow-xl`}
-                    >
-                      <PackageOpen className={`h-10 w-10 ${theme.textClass}`} />
-                    </div>
-                    <span className="font-display mt-4 text-base font-bold text-white">
-                      {slot.title}
-                    </span>
-                    <span className="mt-1 text-xs font-semibold text-slate-300">
-                      {slot.subtitle}
-                    </span>
-                  </div>
+                  <PackArt color={RARITY_THEMES[slot.rarity].accentHex} label={theme.label} />
                 )}
 
                 <div>
@@ -255,7 +243,7 @@ export default function DailyShopPage() {
                     {buyingIdx === slot.slotIndex ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
                     ) : (
-                      <Gem className="h-4 w-4" />
+                      <CrystalIcon className="h-4 w-4" />
                     )}
                     Comprar por {slot.price} Cristais
                   </button>

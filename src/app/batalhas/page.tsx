@@ -14,6 +14,7 @@ import type {
   BotDifficulty,
 } from '@/lib/server/battles';
 import { BattleHistory, BattleLoading } from '@/components/battle/BattleExtras';
+import { FriendCode } from '@/components/ui/FriendCode';
 import { DuelArena } from '@/components/battle/DuelArena';
 import type { Duel } from '@/lib/duel';
 import type { CardDefinition, CardInstance } from '@/types/card';
@@ -197,7 +198,7 @@ export default function BattlesPage() {
 
       {!activeBattle && (
         <div className="grid gap-3 sm:grid-cols-3">
-          {[['1', 'Monte seu time', 'Escolha até 3 cartas.'], ['2', 'Escolha o rival', 'Bot ou o time de um amigo.'], ['3', 'Lute e ganhe', mode === 'pvp' ? 'Vitória: 220 XP + 40 💎 (1ª do dia por amigo)' : 'XP e 💎 nas 10 primeiras lutas do dia.']].map(([n, t, d]) => (
+          {[['1', 'Monte seu time', 'Escolha até 3 cartas.'], ['2', 'Escolha o rival', 'Bot ou o time de um amigo.'], ['3', 'Lute e ganhe', mode === 'pvp' ? 'Vitória: 220 XP + 40 cristais (1ª do dia por amigo)' : 'XP e cristais nas 10 primeiras lutas do dia.']].map(([n, t, d]) => (
             <div key={n} className="cv-panel flex items-center gap-3 p-4">
               <b className="font-display flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-cyan-400 text-lg text-black">{n}</b>
               <div><p className="font-display font-bold text-white">{t}</p><p className="text-xs text-slate-400">{d}</p></div>
@@ -240,9 +241,9 @@ export default function BattlesPage() {
           {mode === 'bot' ? (
             <div className="flex flex-wrap gap-2.5">
                 {([
-                  { id: 'easy', label: '🤖 Fácil · vitória 15 XP + 5 💎' },
-                  { id: 'medium', label: '🤖 Médio · vitória 25 XP + 10 💎' },
-                  { id: 'hard', label: '🤖 Difícil · vitória 40 XP + 20 💎' },
+                  { id: 'easy', label: 'Fácil · vitória 15 XP e 5 cristais' },
+                  { id: 'medium', label: 'Médio · vitória 25 XP e 10 cristais' },
+                  { id: 'hard', label: 'Difícil · vitória 40 XP e 20 cristais' },
                 ] as const).map((d) => (
                 <button
                   key={d.id}
@@ -259,18 +260,7 @@ export default function BattlesPage() {
               ))}
             </div>
           ) : (
-            <select
-              value={opponentId}
-              onChange={(e) => setOpponentId(e.target.value)}
-              className="w-full max-w-sm rounded-xl border-2 border-white/15 bg-[#090d18] px-3.5 py-2.5 text-sm text-white"
-            >
-              <option value="">Selecione um amigo para desafiar...</option>
-              {players.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.username} (Nível {p.level})
-                </option>
-              ))}
-            </select>
+            <FriendCode onFound={(p) => setOpponentId(p.id)} />
           )}
 
           {/* Pick 1-3 Cards */}

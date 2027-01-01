@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useRef } from 'react';
-import { Crown, Flame, Gem, Lock, Shield, Swords, Zap } from 'lucide-react';
+import { Crown, Flame, Gem, Lock, Shield, Star, Swords, Zap } from 'lucide-react';
 import { EDITION_LABELS, RARITY_THEMES } from '@/lib/rarity';
 import type { CardDefinition } from '@/types/card';
 
@@ -9,6 +9,7 @@ interface HoloCardProps {
   card: CardDefinition;
   owned?: boolean;
   level?: number;
+  clean?: boolean;
   quantity?: number;
   isPrestige?: boolean;
   fullWidth?: boolean;
@@ -21,6 +22,7 @@ export function HoloCard({
   card,
   owned = true,
   level = 0,
+  clean = false,
   quantity = 0,
   isPrestige = false,
   fullWidth = false,
@@ -148,7 +150,7 @@ export function HoloCard({
           ))}
 
           {/* Overlaid Top Header (no #number) */}
-          <div className="relative z-10 flex items-center justify-between gap-1.5 px-2.5 pt-2.5">
+          <div className={`relative z-10 flex items-center justify-between gap-1.5 px-2.5 pt-2.5 ${clean ? 'invisible' : ''}`}>
             <div>
               {owned && isPrestige && (
                 <span className="rounded-lg border border-amber-300/70 bg-amber-400 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-950 shadow">
@@ -180,7 +182,7 @@ export function HoloCard({
           {/* Overlaid Bottom Info & Stats */}
           <div className="relative z-10 flex flex-col gap-2 px-2.5 pb-2.5">
             <div>
-              {owned && card.edition !== 'standard' && (
+              {!clean && owned && card.edition !== 'standard' && (
                 <span className="mb-1 inline-block rounded-md border border-amber-300/45 bg-black/65 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-amber-200 backdrop-blur-sm">
                   {EDITION_LABELS[card.edition]}
                 </span>
@@ -189,7 +191,7 @@ export function HoloCard({
                 {owned ? card.name : 'Carta Bloqueada'}
               </h3>
               <div className="mx-auto my-1 h-0.5 w-3/4" style={{ background: `linear-gradient(90deg, transparent, ${theme.accentHex}, transparent)` }} />
-              <p className={`${size === 'sm' ? 'hidden' : 'line-clamp-2'} text-center text-[11px] font-semibold leading-snug text-slate-200/90 drop-shadow-[0_1px_3px_rgba(0,0,0,0.95)]`}>
+              <p className={`${size === 'sm' || clean ? 'hidden' : 'line-clamp-2'} text-center text-[11px] font-semibold leading-snug text-slate-200/90 drop-shadow-[0_1px_3px_rgba(0,0,0,0.95)]`}>
                 {owned
                   ? card.description
                   : 'Abra pacotes ou realize trocas para revelar esta carta.'}
@@ -197,7 +199,11 @@ export function HoloCard({
             </div>
 
             {/* 3 Battle Attributes */}
-            {level > 0 && <div className="text-center text-[11px] tracking-widest text-amber-300">{'★'.repeat(level)}{'☆'.repeat(5 - level)}</div>}
+            {level > 0 && (
+              <div className="flex justify-center gap-0.5">
+                {[1, 2, 3, 4, 5].map((n) => <Star key={n} className={`h-3 w-3 ${n <= level ? 'fill-amber-300 text-amber-300' : 'text-white/30'}`} />)}
+              </div>
+            )}
             <div className="mt-1.5 grid grid-cols-3 divide-x divide-white/15 border-t pt-1" style={{ borderColor: theme.accentHex }}>
               {([[Swords, 'ATQ', card.stats.strength, 'text-rose-400'], [Zap, 'VEL', card.stats.speed, 'text-cyan-300'], [Shield, 'DEF', card.stats.defense, 'text-emerald-300']] as const).map(([Icon, label, value, color]) => (
                 <div key={label} className="flex flex-col items-center leading-none">

@@ -1,5 +1,6 @@
 'use client';
 
+import { FriendCode } from '@/components/ui/FriendCode';
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
@@ -298,53 +299,8 @@ export default function TradesPage() {
         <h2 className="font-display text-xl font-bold text-white">
           Nova Proposta de Troca
         </h2>
-
-        {/* 1. Select Player */}
-        <div className="space-y-3">
-          <div className="relative max-w-sm">
-            <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-slate-500" />
-            <input
-              type="text"
-              value={playerQuery}
-              onChange={(e) => void handleSearchPlayers(e.target.value)}
-              placeholder="Procurar jogador por nome..."
-              className="w-full rounded-xl border-2 border-white/15 bg-black/50 py-2.5 pl-9 pr-3 text-sm text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none"
-            />
-          </div>
-
-          {players.length === 0 ? (
-            <p className="text-xs font-semibold text-slate-400">
-              Nenhum outro jogador encontrado ainda. Assim que seus amigos entrarem com Discord, eles aparecerão aqui!
-            </p>
-          ) : (
-            <div className="flex flex-wrap gap-2.5">
-              {players.map((p) => {
-                const active = selectedPlayer?.id === p.id;
-                return (
-                  <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => void handleSelectPlayer(p)}
-                    className={`flex items-center gap-2.5 rounded-2xl border-2 px-3.5 py-2 text-xs font-bold transition ${
-                      active
-                        ? 'border-cyan-400 bg-cyan-950/60 text-white'
-                        : 'border-white/10 bg-black/40 text-slate-300 hover:border-white/25'
-                    }`}
-                  >
-                    <UserCheck className="h-4 w-4 text-cyan-300" />
-                    <span>{p.username}</span>
-                    <span className="rounded bg-amber-400 px-1.5 py-0.5 font-mono text-[10px] text-slate-950">
-                      Nv.{p.level}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          )}
-        </div>
-
-        {/* 2. Pick Cards */}
-        {selectedPlayer && (
+          <FriendCode onFound={(p) => void handleSelectPlayer(p)} />
+          {selectedPlayer && (
           <form onSubmit={handleSendTrade} className="space-y-5">
             <div className="grid gap-6 lg:grid-cols-2">
               {/* My Offered Copies */}
@@ -502,7 +458,7 @@ export default function TradesPage() {
         <div className="flex items-center gap-2">
           <History className="h-5 w-5 text-cyan-300" />
           <h2 className="font-display text-xl font-bold text-white">
-            Propostas &amp; Histórico ({trades.length})
+            Propostas &amp; Histórico 
           </h2>
         </div>
 
@@ -512,7 +468,7 @@ export default function TradesPage() {
           </p>
         ) : (
           <div className="space-y-3">
-            {trades.map((trade) => {
+            {trades.slice(0, 5).map((trade) => {
               const isIncoming = trade.recipientId === currentUserId;
               const isPending = trade.status === 'pending';
 

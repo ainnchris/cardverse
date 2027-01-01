@@ -1,5 +1,6 @@
 'use client';
 
+import { boostedStat, CAP, MAX_LEVEL, STEP } from '@/lib/balance';
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
@@ -39,6 +40,40 @@ interface MarketListing {
     username: string;
     level: number;
   } | null;
+}
+
+function EvolvePreview({ inst, cardsMap, points }: { inst?: unknown; cardsMap: Map<string, CardDefinition>; points: number }) {
+  const c = inst as { cardId: string; upgradeLevel?: number; bonusStrength?: number; bonusSpeed?: number; bonusDefense?: number } | undefined;
+  const card = c && cardsMap.get(c.cardId);
+  if (!c || !card) return <p className="rounded-xl bg-black/40 p-4 text-sm text-slate-300">Você tem <b className="text-pink-300">{points} PM</b>. Escolha uma carta para ver o custo.</p>;
+  const level = c.upgradeLevel ?? 0;
+  const max = level >= MAX_LEVEL;
+  const cost = 20 + level * 10;
+  const rows = [['Força', card.stats.strength, c.bonusStrength], ['Velocidade', card.stats.speed, c.bonusSpeed], ['Defesa', card.stats.defense, c.bonusDefense]] as const;
+  return (
+    <div className="space-y-3 rounded-2xl bg-black/40 p-4">
+      <p className="font-display font-bold text-white">{max ? 'Nível máximo' : `Nível ${level} para ${level + 1}`}</p>
+      {rows.map(([name, base, bonus]) => {
+        const now = boostedStat(base, card.rarity, bonus ?? 0);
+        const next = max ? now : boostedStat(base, card.rarity, (bonus ?? 0) + STEP);
+        const cap = CAP[card.rarity];
+        return (
+          <div key={name}>
+            <div className="flex justify-between text-xs text-slate-300"><span>{name}</span><b>{now}{next > now && <span className="text-emerald-300"> +{next - now}</span>} de {cap} ({Math.round((now / cap) * 100)}%)</b></div>
+            <div className="relative h-2.5 overflow-hidden rounded-full bg-white/10">
+              <div className="absolute inset-y-0 left-0 bg-emerald-400/50" style={{ width: `${(next / cap) * 100}%` }} />
+              <div className="absolute inset-y-0 left-0 bg-fuchsia-500" style={{ width: `${(now / cap) * 100}%` }} />
+            </div>
+          </div>
+        );
+      })}
+      {!max && (
+        <p className={`text-sm font-bold ${points >= cost ? 'text-emerald-300' : 'text-rose-300'}`}>
+          Custa {cost} PM. Você tem {points}. {points >= cost ? `Sobram ${points - cost}.` : `Faltam ${cost - points}.`}
+        </p>
+      )}
+    </div>
+  );
 }
 
 export default function MarketPage() {
@@ -454,7 +489,7 @@ export default function MarketPage() {
             })}
           </select>
 
-          <p className="rounded-xl bg-black/40 p-3 text-xs text-slate-300">Cada nível dá <b className="text-fuchsia-300">+3 em Força, Velocidade e Defesa</b>. No nível 5 o especial carrega em 2 turnos.</p>
+          <EvolvePreview inst={myInstances.find((i) => i.instanceId === upgradeInstanceId)} cardsMap={cardsMap} points={upgradePoints} />
 
           <button
             type="submit"

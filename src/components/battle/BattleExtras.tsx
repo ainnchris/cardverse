@@ -1,5 +1,6 @@
 'use client';
 import React, { useEffect, useState } from 'react';
+import { Bot } from 'lucide-react';
 import { playDuelSound } from '@/lib/sound';
 
 type P = { username: string; avatar_url: string | null } | null;
@@ -29,14 +30,14 @@ export function BattleHistory({ battles, me }: { battles: HistoryBattle[]; me: s
         </div>
       </div>
       {!rows.length && <p className="text-sm text-slate-400">Nenhuma batalha ainda.</p>}
-      {rows.map(({ b, attacked, result }) => {
+      {rows.slice(0, 5).map(({ b, attacked, result }) => {
         const rival = attacked ? b.opponent : b.challenger;
         const name = b.mode === 'bot' ? BOT[b.bot_difficulty ?? 'medium'] : rival?.username ?? 'Jogador';
         const color = result === 'VITÓRIA' ? '#34d399' : result === 'DERROTA' ? '#fb7185' : '#94a3b8';
         return (
           <div key={b.id} className="flex items-center gap-3 rounded-xl border-l-4 bg-black/35 p-3" style={{ borderColor: color }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            {b.mode === 'pvp' && rival?.avatar_url ? <img src={rival.avatar_url} alt="" className="h-10 w-10 rounded-full" /> : <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-xl">🤖</span>}
+            {b.mode === 'pvp' && rival?.avatar_url ? <img src={rival.avatar_url} alt="" className="h-10 w-10 rounded-full" /> : <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 "><Bot className="h-5 w-5 text-cyan-300" /></span>}
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-bold text-white">{attacked ? `Você atacou ${name}` : `${name} atacou você`}</p>
               <p className="text-xs text-slate-400">

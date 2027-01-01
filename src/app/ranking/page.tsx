@@ -92,14 +92,15 @@ export default function RankingPage() {
           <div className="grid items-end gap-4 sm:grid-cols-3">
             {list.slice(0, 3).map((p, i) => {
               const [title, color, order, size] = [
-                ['👑 LENDA SUPREMA', '#fbbf24', 'sm:order-2', 'py-10'],
-                ['🥈 DESAFIANTE', '#cbd5e1', 'sm:order-1', 'py-6'],
-                ['🥉 PROMESSA', '#fb923c', 'sm:order-3', 'py-5'],
+                ['LENDA SUPREMA', '#fbbf24', 'sm:order-2', 'py-10'],
+                ['DESAFIANTE', '#cbd5e1', 'sm:order-1', 'py-6'],
+                ['PROMESSA', '#fb923c', 'sm:order-3', 'py-5'],
               ][i];
               return (
                 <Link key={p.id} href={`/jogador/${p.id}`} className={`relative flex flex-col items-center overflow-hidden rounded-3xl border-2 bg-[#0b1022] px-3 ${size} ${order}`}
                   style={{ borderColor: color, boxShadow: `0 0 ${i ? 20 : 55}px ${color}88`, animation: i ? undefined : 'rkGlow 3s ease-in-out infinite' }}>
-                  <div className="cv-rays pointer-events-none absolute -inset-1/2 opacity-30" style={{ background: `repeating-conic-gradient(${color}66 0 10deg, transparent 10deg 30deg)` }} />
+                  <div className="pointer-events-none absolute inset-x-0 top-0 h-24" style={{ background: color, clipPath: 'polygon(0 0,100% 0,100% 55%,50% 100%,0 55%)', opacity: 0.22 }} />
+                  <Crown className={`relative ${i ? 'h-7 w-7' : 'h-12 w-12'}`} style={{ color, fill: color }} />
                   <span className="relative text-5xl font-black" style={{ color }}>#{i + 1}</span>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={p.avatarUrl || '/icon.svg'} alt="" className={`relative mt-2 rounded-full border-4 object-cover ${i ? 'h-20 w-20' : 'h-28 w-28'}`} style={{ borderColor: color }} />
@@ -125,7 +126,7 @@ export default function RankingPage() {
                     <div className="my-1 h-2 overflow-hidden rounded-full bg-white/10">
                       <div className="h-full bg-gradient-to-r from-cyan-400 to-fuchsia-500" style={{ width: `${goal ? Math.min(100, (mine / goal) * 100) : 100}%` }} />
                     </div>
-                    <p className="text-xs text-cyan-200">🔥 Faltam {Math.max(1, goal - mine + 1)} {tab === 'level' ? 'XP' : 'cartas'} para passar {above.username}</p>
+                    <p className="text-xs text-cyan-200">Faltam {Math.max(1, goal - mine + 1)} {tab === 'level' ? 'XP' : 'cartas'} para passar {above.username}</p>
                   </div>
                   <span className="text-sm font-black text-amber-300">{tab === 'level' ? `Nv ${p.level}` : p.uniqueCards}</span>
                 </Link>
