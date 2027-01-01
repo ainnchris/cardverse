@@ -1,3 +1,4 @@
+import { NicknameGate } from '@/components/layout/NicknameGate';
 import { AttackNotice } from '@/components/layout/AttackNotice';
 import { FirstSteps, ShopTabs } from '@/components/layout/Guide';
 import type { Metadata } from 'next';
@@ -44,7 +45,7 @@ export default function RootLayout({
         <Suspense fallback={null}>
           <Navbar />
         </Suspense>
-        <main className="flex-1"><Suspense><AttackNotice /></Suspense><Suspense><ShopTabs /></Suspense>{children}<Suspense><FirstSteps /></Suspense></main>
+        <main className="flex-1"><Suspense><NicknameGate /></Suspense><Suspense><AttackNotice /></Suspense><Suspense><ShopTabs /></Suspense>{children}<Suspense><FirstSteps /></Suspense></main>
         <footer className="border-t-2 border-white/10 bg-[#050711] py-6 text-center text-xs font-semibold text-slate-400">
           <div className="mx-auto max-w-7xl px-4">
             © 2026 Card Verse — Todos os direitos reservados

@@ -108,6 +108,11 @@ export default function LoginPage() {
           Entrar com Google
         </button>
 
+        <p className="rounded-xl border border-amber-400/30 bg-amber-950/30 p-3 text-xs leading-relaxed text-amber-200">
+          <strong>Já joga pelo Discord?</strong> Continue entrando por ele. Se o e-mail do Google for o mesmo do Discord, normalmente é a mesma conta.
+          Se for outro e-mail, será criada uma conta nova, sem as suas cartas.
+        </p>
+
         <div className="flex items-center justify-between border-t border-white/10 pt-4 text-xs text-slate-400">
           <span className="flex items-center gap-1.5">
             <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />

@@ -1,5 +1,6 @@
 'use client';
 
+import { boostedStat, MAX_LEVEL } from '@/lib/balance';
 import { Shuffle } from 'lucide-react';
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -259,7 +260,7 @@ export default function BattlesPage() {
               Selecione até 3 cartas do seu inventário ({selectedIds.length}/3):
             </h3>
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-              {myInstances.map((inst) => {
+              {[...myInstances].sort((a, b) => (b.upgradeLevel ?? 0) - (a.upgradeLevel ?? 0)).map((inst) => {
                 const card = cardsMap.get(inst.cardId);
                 if (!card) return null;
                 const selected = selectedIds.includes(inst.instanceId);
@@ -270,8 +271,9 @@ export default function BattlesPage() {
                     <img src={card.imageUrl} alt={card.name} className="h-full w-full object-cover" />
                     {selected && <span className="font-display absolute left-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-cyan-300 text-base font-black text-black">{selectedIds.indexOf(inst.instanceId) + 1}</span>}
                     <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/85 to-transparent p-2 pt-8">
+                      {!!inst.upgradeLevel && <span className="mb-1 inline-block rounded bg-amber-400 px-1.5 text-[10px] font-black text-black">Nível {Math.min(MAX_LEVEL, inst.upgradeLevel)}</span>}
                       <b className="font-display block truncate text-sm text-white">{card.name}</b>
-                      <span className="text-[10px] font-bold text-slate-300">ATQ {card.stats.strength} · VEL {card.stats.speed} · DEF {card.stats.defense}</span>
+                      <span className="text-[10px] font-bold text-slate-300">ATQ {boostedStat(card.stats.strength, card.rarity, inst.bonusStrength ?? 0)} · VEL {boostedStat(card.stats.speed, card.rarity, inst.bonusSpeed ?? 0)} · DEF {boostedStat(card.stats.defense, card.rarity, inst.bonusDefense ?? 0)}</span>
                     </span>
                   </button>
                 );
