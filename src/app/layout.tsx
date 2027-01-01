@@ -49,7 +49,11 @@ export default function RootLayout({
           <div className="mx-auto max-w-7xl px-4">
             © 2026 Card Verse — Todos os direitos reservados
           </div>
-        </footer>
+          <nav className="mt-2 flex justify-center gap-4">
+              <a href="/privacidade" className="hover:text-cyan-300">Política de Privacidade</a>
+              <a href="/termos" className="hover:text-cyan-300">Termos de Serviço</a>
+            </nav>
+          </footer>
       </body>
     </html>
   );
