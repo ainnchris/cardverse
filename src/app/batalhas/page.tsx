@@ -177,14 +177,7 @@ export default function BattlesPage() {
 
   return (
     <div style={{ '--c': '#f43f5e' } as React.CSSProperties} className="cv-page cv-batalhas mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
-      <section className="cv-hero  p-6 sm:p-8">
-        <h1 className="font-display text-3xl font-bold text-white">
-          Arena de Batalha Card Verse
-        </h1>
-        <p className="mt-1 text-sm font-semibold text-slate-300">
-          Toque na sua carta e depois no alvo (ou arraste) para atacar. Quebre as 3 para vencer!
-        </p>
-      </section>
+      <h1 className="font-display text-2xl font-black uppercase text-white">Arena de Batalha <span className="ml-2 text-xs font-bold normal-case text-slate-400">XP contra bot: até 300 por dia</span></h1>
 
       {message && (
         <div className="rounded-2xl border-2 border-amber-400/45 bg-amber-950/40 px-5 py-3 text-sm font-bold text-amber-200">
@@ -197,16 +190,6 @@ export default function BattlesPage() {
           onExit={() => { setActiveBattle(null); void loadData(); }} />
       )}
 
-      {!activeBattle && (
-        <div className="grid gap-3 sm:grid-cols-3">
-          {[['1', 'Monte seu time', 'Escolha até 3 cartas.'], ['2', 'Escolha o rival', 'Bot ou o time de um amigo.'], ['3', 'Lute e ganhe', mode === 'pvp' ? 'Vitória: 220 XP + 40 cristais (1ª do dia por amigo)' : 'XP e cristais nas 10 primeiras lutas do dia.']].map(([n, t, d]) => (
-            <div key={n} className="cv-panel flex items-center gap-3 p-4">
-              <b className="font-display flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-cyan-400 text-lg text-black">{n}</b>
-              <div><p className="font-display font-bold text-white">{t}</p><p className="text-xs text-slate-400">{d}</p></div>
-            </div>
-          ))}
-        </div>
-      )}
       {busy && <BattleLoading />}
 
       {/* New Battle Setup */}

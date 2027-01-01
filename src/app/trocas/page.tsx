@@ -306,7 +306,7 @@ export default function TradesPage() {
               {/* My Offered Copies */}
               <div className="rounded-2xl border-2 border-white/10 bg-black/35 p-4">
                 <h3 className="font-display text-sm font-bold text-cyan-300">
-                  Você Oferece ({offeredIds.length} selecionadas)
+                  1. Suas cartas ({offeredIds.length} selecionadas)
                 </h3>
                 <div className="mt-3 max-h-64 space-y-2 overflow-y-auto pr-1">
                   {myInstances.length === 0 ? (
@@ -342,9 +342,6 @@ export default function TradesPage() {
                             <div>
                               <div className="font-bold">
                                 {card.code} {card.name}
-                              </div>
-                              <div className="font-mono text-[10px] text-slate-400">
-                                ID: {inst.instanceId.slice(0, 8)}...
                               </div>
                             </div>
                           </div>
@@ -404,9 +401,6 @@ export default function TradesPage() {
                             <div>
                               <div className="font-bold">
                                 {card.code} {card.name}
-                              </div>
-                              <div className="font-mono text-[10px] text-slate-400">
-                                ID: {item.instance_id.slice(0, 8)}...
                               </div>
                             </div>
                           </div>
@@ -499,20 +493,28 @@ export default function TradesPage() {
                       </span>
                     </div>
 
-                    <div className="flex flex-wrap gap-3 text-xs text-slate-300">
-                      <span>
-                        <strong>Oferece:</strong>{' '}
-                        {trade.offeredItems
-                          .map((i) => i.cards?.name ?? i.instance_id.slice(0, 8))
-                          .join(', ')}
-                      </span>
-                      <span>•</span>
-                      <span>
-                        <strong>Pede:</strong>{' '}
-                        {trade.requestedItems
-                          .map((i) => i.cards?.name ?? i.instance_id.slice(0, 8))
-                          .join(', ')}
-                      </span>
+                    <div className="flex flex-wrap gap-6">
+                      {[
+                        ['Você recebe', isIncoming ? trade.offeredItems : trade.requestedItems, 'text-emerald-300'],
+                        ['Você entrega', isIncoming ? trade.requestedItems : trade.offeredItems, 'text-rose-300'],
+                      ].map(([title, items, color]) => (
+                        <div key={title as string}>
+                          <p className={`mb-1 text-[11px] font-black uppercase tracking-wider ${color as string}`}>{title as string}</p>
+                          <div className="flex flex-wrap gap-2">
+                            {(items as typeof trade.offeredItems).map((i) => (
+                              <figure key={i.instance_id} className="w-16 text-center">
+                                {i.cards ? (
+                                  // eslint-disable-next-line @next/next/no-img-element
+                                  <img src={(i.cards as { image_url?: string }).image_url} alt="" className="h-20 w-16 rounded-lg border border-white/20 object-cover" />
+                                ) : (
+                                  <span className="flex h-20 w-16 items-center justify-center rounded-lg bg-white/5 text-xl text-slate-500">?</span>
+                                )}
+                                <figcaption className="truncate text-[10px] text-slate-300">{i.cards?.name ?? 'Carta removida'}</figcaption>
+                              </figure>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
                     </div>
                   </div>
 

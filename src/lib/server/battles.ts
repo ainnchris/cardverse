@@ -28,6 +28,9 @@ export interface BattleRoundResult {
   winnerSide: 'challenger' | 'opponent' | 'draw';
 }
 
+/** XP máximo ganho contra bots a cada 24 horas. */
+export const BOT_DAILY_XP = 300;
+
 export const BATTLE_CRYSTALS = {
   easy: { win: 5, loss: 1 }, medium: { win: 10, loss: 2 }, hard: { win: 20, loss: 4 }, pvp: { win: 40, loss: 10 },
 };

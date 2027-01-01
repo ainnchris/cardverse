@@ -124,6 +124,7 @@ export default function AdminPage() {
   const [uploading, setUploading] = useState(false);
   const [pendingCropFile, setPendingCropFile] = useState<File | null>(null);
   const [search, setSearch] = useState('');
+  const [rarityFilter, setRarityFilter] = useState('');
   const [form, setForm] = useState<CardFormState>(EMPTY_FORM);
   const [feedback, setFeedback] = useState<{
     type: 'success' | 'error';
@@ -908,6 +909,10 @@ export default function AdminPage() {
               <h2 className="font-display text-lg font-bold text-white">
                 Cartas Cadastradas ({filteredCards.length})
               </h2>
+              <select value={rarityFilter} onChange={(e) => setRarityFilter(e.target.value)} className="rounded-xl border border-white/15 bg-[#090d18] px-3 py-2 text-sm text-white">
+                <option value="">Todas as raridades</option>
+                {[['common', 'Comum'], ['rare', 'Rara'], ['epic', 'Épica'], ['legendary', 'Lendária'], ['mythic', 'Mítica']].map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+              </select>
               <div className="relative w-full sm:w-72">
                 <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-500" />
                 <input
@@ -938,7 +943,7 @@ export default function AdminPage() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-white/5">
-                    {filteredCards.map((card) => {
+                    {filteredCards.filter((c) => !rarityFilter || c.rarity === rarityFilter).map((card) => {
                       const theme = RARITY_THEMES[card.rarity];
                       return (
                         <tr key={card.id} className="hover:bg-white/[0.03]">
@@ -1051,7 +1056,7 @@ export default function AdminPage() {
               placeholder="Buscar jogador..."
               className="w-full rounded-xl border border-white/15 bg-black/50 px-3 py-2 text-sm text-white"
             />
-            <div className="max-h-[520px] space-y-2 overflow-y-auto pr-1">
+              <div className="max-h-[520px] space-y-2 overflow-y-auto pr-1">
               {players.map((p) => (
                 <button
                   key={p.id}

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getCurrentAuthContext } from '@/lib/server/auth';
-import { awardPlayerXp, BATTLE_CRYSTALS, BATTLE_XP_REWARDS, type BotDifficulty } from '@/lib/server/battles';
+import { awardPlayerXp, BATTLE_CRYSTALS, BATTLE_XP_REWARDS, BOT_DAILY_XP, type BotDifficulty } from '@/lib/server/battles';
 import { playTurn, type Duel } from '@/lib/duel';
 import { isServiceRoleConfigured } from '@/lib/supabase/config';
 import { createSupabaseAdminClient } from '@/lib/supabase/server';
@@ -27,6 +27,13 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     if (d.winner) {
       const table = b.mode === 'bot' ? BATTLE_XP_REWARDS.bot[diff] : BATTLE_XP_REWARDS.pvp;
       xp = d.winner === 'me' ? table.win : table.loss;
+      if (b.mode === 'bot') {
+        const { data: today } = await admin.from('battles').select('xp_awarded_challenger')
+          .eq('challenger_id', b.challenger_id).eq('mode', 'bot')
+          .gte('finished_at', new Date(Date.now() - 86_400_000).toISOString());
+        const earned = (today ?? []).reduce((n, r) => n + Number(r.xp_awarded_challenger ?? 0), 0);
+        xp = Math.max(0, Math.min(xp, BOT_DAILY_XP - earned));
+      }
       if (b.mode === 'pvp') {
         // XP de PvP só na primeira luta do dia contra cada amigo
         const { count } = await admin.from('battles').select('id', { count: 'exact', head: true })
