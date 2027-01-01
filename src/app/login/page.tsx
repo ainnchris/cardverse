@@ -18,7 +18,7 @@ export default function LoginPage() {
     })();
   }, []);
 
-  const handleDiscordLogin = async () => {
+  const handleLogin = async (provider: 'discord' | 'google') => {
     setErrorText(null);
     const supabase = createSupabaseBrowserClient();
     if (!supabase) {
@@ -30,7 +30,7 @@ export default function LoginPage() {
 
     setLoading(true);
     const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'discord',
+      provider,
       options: {
         redirectTo: `${window.location.origin}/auth/callback`,
       },
@@ -54,7 +54,7 @@ export default function LoginPage() {
               Entrar no Cardverse
             </h1>
             <p className="text-xs font-semibold text-slate-400">
-              Autenticação segura via Discord OAuth + Supabase
+              Autenticação segura com Discord ou Google
             </p>
           </div>
         </div>
@@ -81,7 +81,7 @@ export default function LoginPage() {
 
         <button
           type="button"
-          onClick={handleDiscordLogin}
+          onClick={() => void handleLogin('discord')}
           disabled={loading || configured === false}
           className="font-display flex w-full items-center justify-center gap-2.5 rounded-2xl border-2 border-indigo-300/60 border-b-4 border-b-indigo-900 bg-[#5865F2] px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-indigo-500/25 transition hover:-translate-y-0.5 hover:brightness-110 active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50"
         >
@@ -91,6 +91,21 @@ export default function LoginPage() {
             <LogIn className="h-4 w-4" />
           )}
           Entrar com Discord
+        </button>
+
+        <button
+          type="button"
+          onClick={() => void handleLogin('google')}
+          disabled={loading || configured === false}
+          className="font-display flex w-full items-center justify-center gap-2.5 rounded-2xl border-2 border-slate-200 border-b-4 border-b-slate-400 bg-white px-5 py-3.5 text-sm font-bold text-slate-800 shadow-lg transition hover:-translate-y-0.5 hover:brightness-95 active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
+            <path fill="#4285F4" d="M22.5 12.2c0-.8-.1-1.5-.2-2.2H12v4.3h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2.1-1.9 3.2-4.8 3.2-8.1z" />
+            <path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.3 1.1-3.7 1.1-2.9 0-5.300-1.900-6.200-4.500H2.100v2.800A11 11 0 0 0 12 23z" />
+            <path fill="#FBBC05" d="M5.8 14.2a6.6 6.6 0 0 1 0-4.4V7H2.100a11 11 0 0 0 0 10z" />
+            <path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.6l3.1-3.1A11 11 0 0 0 2.100 7l3.700 2.800C6.700 7.200 9.100 5.400 12 5.400z" />
+          </svg>
+          Entrar com Google
         </button>
 
         <div className="flex items-center justify-between border-t border-white/10 pt-4 text-xs text-slate-400">
