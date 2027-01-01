@@ -176,8 +176,8 @@ export default function BattlesPage() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
-      <section className="cv-panel p-6 sm:p-8">
+    <div style={{ '--c': '#f43f5e' } as React.CSSProperties} className="cv-page cv-batalhas mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
+      <section className="cv-hero  p-6 sm:p-8">
         <h1 className="font-display text-3xl font-bold text-white">
           Arena de Batalha Card Verse
         </h1>
@@ -275,35 +275,21 @@ export default function BattlesPage() {
             <h3 className="font-display text-sm font-bold text-slate-200">
               Selecione até 3 cartas do seu inventário ({selectedIds.length}/3):
             </h3>
-            <div className="mt-3 grid max-h-64 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
               {myInstances.map((inst) => {
                 const card = cardsMap.get(inst.cardId);
                 if (!card) return null;
                 const selected = selectedIds.includes(inst.instanceId);
                 return (
-                  <button
-                    key={inst.instanceId}
-                    type="button"
-                    onClick={() => toggleSelect(inst.instanceId)}
-                    className={`flex items-center gap-3 rounded-xl border-2 p-2.5 text-left text-xs transition ${
-                      selected
-                        ? 'border-cyan-400 bg-cyan-950/50 text-white'
-                        : 'border-white/10 bg-black/35 text-slate-300'
-                    }`}
-                  >
+                  <button key={inst.instanceId} type="button" onClick={() => toggleSelect(inst.instanceId)}
+                    className={`relative aspect-[3/4] overflow-hidden rounded-2xl border-2 text-left transition hover:-translate-y-1 ${selected ? '-translate-y-2 border-cyan-300 shadow-[0_0_30px_#22d3ee]' : 'border-white/15'}`}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={card.imageUrl}
-                      alt={card.name}
-                      className="h-11 w-9 rounded object-cover"
-                    />
-                    <div className="min-w-0 flex-1">
-                      <div className="truncate font-bold">{card.name}</div>
-                      <div className="font-mono text-[10px] text-slate-400">
-                        F:{card.stats.strength} V:{card.stats.speed} D:
-                        {card.stats.defense}
-                      </div>
-                    </div>
+                    <img src={card.imageUrl} alt={card.name} className="h-full w-full object-cover" />
+                    {selected && <span className="font-display absolute left-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-cyan-300 text-base font-black text-black">{selectedIds.indexOf(inst.instanceId) + 1}</span>}
+                    <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/85 to-transparent p-2 pt-8">
+                      <b className="font-display block truncate text-sm text-white">{card.name}</b>
+                      <span className="text-[10px] font-bold text-slate-300">ATQ {card.stats.strength} · VEL {card.stats.speed} · DEF {card.stats.defense}</span>
+                    </span>
                   </button>
                 );
               })}

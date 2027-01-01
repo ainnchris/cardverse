@@ -401,3 +401,18 @@ h1, h2, h3, .font-display {
   33% { border-color: #22d3ee; box-shadow: 0 0 28px #22d3ee; }
   66% { border-color: #a3e635; box-shadow: 0 0 28px #a3e635; }
 }
+
+/* identidade das telas: faixa de destaque, painéis e tabelas */
+.cv-hero { position: relative; overflow: hidden; border-radius: 28px; border: 1px solid var(--c); box-shadow: 0 0 40px -12px var(--c), inset 0 -4px 0 var(--c);
+  background: linear-gradient(115deg, color-mix(in srgb, var(--c) 35%, #0b1022), #0b1022 55%) !important; }
+.cv-hero::after { content: ''; position: absolute; right: -60px; top: -80px; width: 300px; height: 300px; transform: rotate(18deg); pointer-events: none;
+  border: 26px solid var(--c); border-radius: 48px; opacity: .14; }
+.cv-hero h1 { font-size: clamp(1.8rem, 4vw, 2.8rem); text-transform: uppercase; text-shadow: 0 3px 0 rgba(0,0,0,.6); }
+.cv-page .cv-panel:not(.cv-hero) { border-radius: 24px; background: linear-gradient(180deg, #141b38, #0a0e1f); border-top-color: var(--c); }
+.cv-page .cv-panel h2 { text-transform: uppercase; letter-spacing: .04em; border-left: 4px solid var(--c); padding-left: .7rem; }
+.cv-page select, .cv-page input:not([type=range]):not([type=checkbox]) { border-radius: 14px; }
+.cv-loja .grid > .cv-panel { transition: transform .25s, box-shadow .25s; }
+.cv-loja .grid > .cv-panel:hover { transform: translateY(-10px) scale(1.02); box-shadow: 0 20px 45px -15px var(--c); }
+.cv-admin table thead { background: color-mix(in srgb, var(--c) 22%, #0b1022); }
+.cv-admin table tbody tr:nth-child(even) { background: rgba(255,255,255,.035); }
+.cv-admin table tbody tr:hover { background: color-mix(in srgb, var(--c) 14%, transparent); }

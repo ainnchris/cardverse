@@ -110,9 +110,9 @@ export default function DailyShopPage() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
+    <div style={{ '--c': '#22d3ee' } as React.CSSProperties} className="cv-page cv-loja mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
       {/* Shop Header */}
-      <section className="cv-panel p-6 sm:p-8">
+      <section className="cv-hero  p-6 sm:p-8">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <h1 className="font-display text-3xl font-bold text-white sm:text-4xl">

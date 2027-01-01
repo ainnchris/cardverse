@@ -272,8 +272,8 @@ export default function TradesPage() {
   };
 
   return (
-    <div className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
-      <section className="cv-panel p-6 sm:p-8">
+    <div style={{ '--c': '#10b981' } as React.CSSProperties} className="cv-page cv-trocas mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
+      <section className="cv-hero  p-6 sm:p-8">
         <h1 className="font-display text-3xl font-bold text-white">
           Central de Trocas entre Jogadores
         </h1>

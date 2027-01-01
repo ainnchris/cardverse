@@ -1,6 +1,6 @@
 'use client';
 
-import { balanceStats, BUDGET } from '@/lib/balance';
+import { balanceStats, baseStat, BUDGET, CAP, MAX_LEVEL, STEP } from '@/lib/balance';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Activity,
@@ -67,14 +67,6 @@ const EMPTY_FORM: CardFormState = {
   defense: 50,
 };
 
-const RARITY_STAT_RANGES: Record<CardRarity, { min: number; max: number }> = {
-  common: { min: 25, max: 55 },
-  rare: { min: 45, max: 75 },
-  epic: { min: 60, max: 88 },
-  legendary: { min: 75, max: 96 },
-  mythic: { min: 85, max: 100 },
-};
-
 function randomInRange(min: number, max: number): number {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
@@ -108,6 +100,15 @@ interface AdminInventoryItem {
     image_url: string;
     rarity: CardRarity;
   } | null;
+}
+
+/** Divide o orçamento da raridade em três atributos diferentes. */
+function rollStats(rarity: CardRarity) {
+  const total = randomInRange(Math.round(BUDGET[rarity] * 0.9), BUDGET[rarity]);
+  const w = [0, 1, 2].map(() => 0.6 + Math.random() * 0.8);
+  const sum = w[0] + w[1] + w[2];
+  const [strength, speed, defense] = w.map((n) => baseStat(Math.floor((total * n) / sum), rarity));
+  return { strength, speed, defense };
 }
 
 export default function AdminPage() {
@@ -263,15 +264,12 @@ export default function AdminPage() {
     };
   }, [activeTab, playerSearch]);
 
-  const handleRandomizeStats = () => {
-    const range = RARITY_STAT_RANGES[form.rarity];
-    setForm((prev) => ({
-      ...prev,
-      strength: randomInRange(range.min, range.max),
-      speed: randomInRange(range.min, range.max),
-      defense: randomInRange(range.min, range.max),
-    }));
-  };
+  const handleRandomizeStats = () => setForm((prev) => ({ ...prev, ...rollStats(prev.rarity) }));
+
+  // carta nova: sorteia sozinho ao abrir o formulário, trocar a raridade ou a imagem
+  useEffect(() => {
+    if (!form.id) setForm((prev) => ({ ...prev, ...rollStats(prev.rarity) }));
+  }, [form.id, form.rarity, form.imageUrl]);
 
   const handleImageUpload = async (file: File) => {
     setUploading(true);
@@ -570,8 +568,8 @@ export default function AdminPage() {
 
   if (authBlocked) {
     return (
-      <div className="mx-auto flex min-h-[60vh] max-w-lg items-center justify-center px-4">
-        <div className="cv-panel w-full p-8 text-center">
+      <div style={{ '--c': '#a78bfa' } as React.CSSProperties} className="cv-page cv-admin mx-auto flex min-h-[60vh] max-w-lg items-center justify-center px-4">
+        <div className="cv-hero  w-full p-8 text-center">
           <ShieldAlert className="mx-auto h-10 w-10 text-rose-400" />
           <h1 className="font-display mt-3 text-xl font-bold text-white">
             Acesso Restrito a Administradores
@@ -779,11 +777,7 @@ export default function AdminPage() {
               {/* Stats + Randomizer Button */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-slate-300">
-                    Atributos (Faixa sugerida para {RARITY_THEMES[form.rarity].label}:{' '}
-                    {RARITY_STAT_RANGES[form.rarity].min}–
-                    {RARITY_STAT_RANGES[form.rarity].max})
-                  </span>
+                  <span className="text-slate-400">(máx. {CAP[form.rarity] - MAX_LEVEL * STEP} por atributo)</span>
                   <button
                     type="button"
                     onClick={handleRandomizeStats}

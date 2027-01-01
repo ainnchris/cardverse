@@ -326,9 +326,9 @@ export default function MarketPage() {
     : undefined;
 
   return (
-    <div className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
+    <div style={{ '--c': '#f59e0b' } as React.CSSProperties} className="cv-page cv-mercado mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
       {/* Header + Balances */}
-      <section className="cv-panel p-6 sm:p-8">
+      <section className="cv-hero  p-6 sm:p-8">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <h1 className="font-display text-3xl font-bold text-white">
@@ -531,7 +531,7 @@ export default function MarketPage() {
                     <img
                       src={card.image_url}
                       alt={card.name}
-                      className="h-16 w-12 rounded-xl object-cover"
+                      className="h-44 w-32 shrink-0 rounded-xl border border-white/20 object-cover shadow-xl transition hover:scale-105"
                     />
                     <div className="min-w-0 flex-1">
                       <span
