@@ -52,6 +52,7 @@ export default function ProfilePage() {
   const [titleFilter, setTitleFilter] = useState('all');
   const [savingTitle, setSavingTitle] = useState(false);
   const [savingShowcase, setSavingShowcase] = useState(false);
+  const [page, setPage] = useState(0);
   const [collectionStats, setCollectionStats] = useState({
     uniqueOwned: 0,
     totalCards: 0,
@@ -169,7 +170,7 @@ export default function ProfilePage() {
             Você ainda não está conectado
           </h1>
           <p className="mt-1 text-sm text-slate-400">
-            Faça login ou Google para acessar seu perfil, vitrine e conquistas.
+            Faça login com Discord ou Google para acessar seu perfil, vitrine e conquistas.
           </p>
           <Link
             href="/login"
@@ -303,8 +304,9 @@ export default function ProfilePage() {
                 Obtenha cartas em pacotes ou trocas para montar sua vitrine!
               </p>
             ) : (
+              <>
               <div className="grid grid-cols-2 justify-items-center gap-4 sm:grid-cols-4">
-                {ownedCards.slice(0, 8).map((card) => {
+                {ownedCards.slice(page * 8, page * 8 + 8).map((card) => {
                   const active = showcaseIds.includes(card.id);
                   return (
                     <div key={card.id} className="relative flex flex-col items-center">
@@ -327,6 +329,14 @@ export default function ProfilePage() {
                   );
                 })}
               </div>
+            {ownedCards.length > 8 && (
+              <div className="flex items-center justify-center gap-3 pt-3">
+                <button type="button" disabled={page === 0} onClick={() => setPage(page - 1)} className="cv-btn-dark px-4 py-2 text-xs disabled:opacity-40">Anterior</button>
+                <span className="text-xs font-bold text-slate-300">Página {page + 1} de {Math.ceil(ownedCards.length / 8)}</span>
+                <button type="button" disabled={(page + 1) * 8 >= ownedCards.length} onClick={() => setPage(page + 1)} className="cv-btn-dark px-4 py-2 text-xs disabled:opacity-40">Próxima</button>
+              </div>
+            )}
+              </>
             )}
           </section>
 

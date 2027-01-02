@@ -483,7 +483,7 @@ export default function MarketPage() {
               if (!card) return null;
               return (
                 <option key={inst.instanceId} value={inst.instanceId}>
-                  {card.code} {card.name}
+                  {card.code} {card.name} · Nível {Math.min(MAX_LEVEL, inst.upgradeLevel ?? 0)} de {MAX_LEVEL}
                 </option>
               );
             })}
